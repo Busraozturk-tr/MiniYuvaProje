@@ -1,0 +1,19 @@
+/* forum.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+/* ===== HTML_FORUM_KONULARI ===== */
+/* ---------- 8. FORUM VE MESAJLAR ---------- */
+.konu-listesi__sayi { font-size: .85rem; color: var(--yazi-soluk); white-space: nowrap; }
+
+/* ===== HTML_KONU_SAYFASI ===== */
+/* ---------- 8. FORUM VE MESAJLAR ---------- */
+.forum-konu { max-width: 820px; }
+.gonderi header { display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; flex-wrap: wrap; }
+.gonderi footer { display: flex; gap: 1rem; margin-top: .75rem; }
+.gonderi--ilk { border-left: 4px solid var(--ana); }
+.forum-konu > h2 { margin-top: 2rem; }
+
+/* ===== HTML_MESAJLASMA ===== */
+/* ---------- 8. FORUM VE MESAJLAR ---------- */
+.balon--ben { background: var(--ana-acik); align-self: flex-end; border-radius: 14px 14px 4px 14px; }
+.balon__alt { display: block; font-size: .75rem; color: var(--yazi-soluk); margin-top: .3rem; }
+.balon__ilan { display: block; font-size: .78rem; font-weight: 600; margin-bottom: .3rem; }

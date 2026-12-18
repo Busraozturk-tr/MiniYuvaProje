@@ -1,0 +1,109 @@
+/* ======================================================================
+   MİNİ YUVA - ADMİN PANELİ ORTAK STİLLERİ
+   Tüm admin sayfalarının ortak düzeni (yan menü, üst çubuk, tablolar...).
+   Tek bir admin sayfasına özel stiller, o sayfanın bölüm dosyasının en altındaki
+   CSS kısmındadır (ör. app/bolumler/admin.py).
+   ====================================================================== */
+
+/* ---------- 1. DÜZEN VE YAN MENÜ ---------- */
+body.admin { flex-direction: row; background: #fdf6f7; }
+.yan-menu { width: 240px; flex-shrink: 0; background: #fff; border-right: 1px solid var(--kum); padding: 1.25rem 1rem; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.yan-menu .logo { margin: 0 .5rem 1.5rem; font-size: 1.15rem; }
+.yan-menu .logo img { height: 34px; }
+.yan-menu nav { display: flex; flex-direction: column; gap: .1rem; }
+.yan-menu nav a { padding: .5rem .75rem; border-radius: var(--kose-kucuk); text-decoration: none; color: var(--yazi); font-size: .93rem; }
+.yan-menu nav a:hover { background: var(--bej); }
+.yan-menu nav a.aktif { background: var(--ana-acik); color: var(--ana-koyu); font-weight: 600; }
+.yan-menu__grup { font-size: .8rem; font-weight: 700; color: var(--yazi-soluk); margin: 1rem .75rem .3rem; }
+
+.admin-govde { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.admin-ust { display: flex; align-items: center; justify-content: flex-end; padding: .9rem 2rem; background: #fff; border-bottom: 1px solid var(--kum); }
+.admin-ust__sag { display: flex; align-items: center; gap: 1.25rem; font-size: .92rem; }
+.admin-ust__sag a { color: var(--yazi); text-decoration: none; }
+.admin-ust .menu-dugme { margin: 0 auto 0 0; }
+.admin-icerik { padding: 1.75rem 2rem 3rem; max-width: 1280px; width: 100%; }
+.admin-icerik > h1 { margin-bottom: 1.25rem; }
+.admin-icerik > .kart, .admin-icerik > section { margin-bottom: 1.25rem; }
+.admin-icerik .mesajlar { padding: 0; margin: 0 0 1rem; }
+
+@media (max-width: 960px) {
+  body.admin { flex-direction: column; }
+  .yan-menu { display: none; position: fixed; z-index: 70; box-shadow: 4px 0 20px rgba(0, 0, 0, .1); }
+  .menu-ac:checked ~ .yan-menu { display: block; }
+  .admin-ust { justify-content: space-between; padding: .75rem 1rem; }
+  .admin-ust__sag { gap: .8rem; flex-wrap: wrap; justify-content: flex-end; }
+  .admin-icerik { padding: 1.25rem 1rem 3rem; }
+}
+
+.admin-izgara { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+.admin-izgara > .kart + .kart { margin-top: 0; }
+.admin-izgara--genis-dar { grid-template-columns: 2fr 1fr; }
+@media (max-width: 1000px) { .admin-izgara, .admin-izgara--genis-dar { grid-template-columns: 1fr; } }
+
+.filtre-satiri { display: flex; gap: .6rem; flex-wrap: wrap; align-items: flex-end; margin-bottom: 1.25rem; }
+.filtre-satiri input:not([type=file]), .filtre-satiri select { width: auto; min-width: 180px; }
+.filtre-satiri label { display: flex; flex-direction: column; gap: .2rem; }
+
+/* ---------- 2. ÖZET KARTLARI VE GRAFİKLER ---------- */
+.sayi-kartlari { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: .9rem; margin-bottom: 1.5rem; }
+.sayi-karti { background: #fff; border: 1px solid var(--kum); border-radius: var(--kose); padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: .2rem; text-decoration: none; color: var(--yazi); }
+.sayi-karti strong { font-family: var(--font-baslik); font-size: 1.7rem; font-weight: 600; }
+.sayi-karti span { font-size: .85rem; color: var(--yazi-soluk); }
+a.sayi-karti:hover { border-color: var(--ana); }
+
+/* CSS ile sütun grafik: her sütunun yüksekliği style="height: %" ile verilir */
+
+/* ---------- 3. LİSTE VE KONTROL EKRANLARI ---------- */
+.foto-yonetim { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
+.foto-yonetim figure { position: relative; border: 2px solid var(--kum); border-radius: var(--kose-kucuk); overflow: hidden; background: #fff; }
+.foto-yonetim figure.kapak { border-color: var(--ana); }
+.foto-yonetim img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+.foto-yonetim .rozet { position: absolute; top: .4rem; left: .4rem; }
+.foto-yonetim__dugmeler { display: flex; gap: .25rem; padding: .4rem; flex-wrap: wrap; }
+.foto-yonetim__dugmeler button { flex: 1; border: 1px solid var(--kum); background: #fff; border-radius: 6px; font-size: .78rem; padding: .3rem; cursor: pointer; }
+.foto-yonetim__dugmeler button:hover { background: var(--bej); }
+.foto-yonetim__dugmeler button.kirmizi { color: var(--kirmizi); }
+
+.ilan-kontrol { display: flex; flex-direction: column; gap: 1rem; }
+.ilan-kontrol .kart + .kart { margin-top: 0; }
+
+.sikayet blockquote { background: var(--bej); border-left: 4px solid var(--kum); padding: .9rem 1.1rem; margin: .9rem 0; border-radius: 0 var(--kose-kucuk) var(--kose-kucuk) 0; }
+.sikayet blockquote footer { margin-top: .5rem; }
+
+/* Takip haftaları (kullanıcı tarafındaki sayfalar.css ile aynı kurallar) */
+.haftalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
+.haftalar > .kart + .kart { margin-top: 0; }
+.hafta { display: flex; flex-direction: column; gap: .6rem; }
+.hafta header { display: flex; justify-content: space-between; align-items: center; }
+.hafta header h3 { margin: 0; }
+.hafta--gecikti { border-color: var(--kirmizi); }
+.hafta .ozet-listesi > div { grid-template-columns: 95px 1fr; }
+.takip-fotolar { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.takip-fotolar img { aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.takip-fotolar .belge { grid-column: 1 / -1; font-size: .85rem; }
+.yol { font-size: .87rem; color: var(--yazi-soluk); margin: 0 0 1rem; }
+.kod-alani { font-family: ui-monospace, Consolas, monospace; font-size: .9rem; line-height: 1.55; }
+
+/* ---------- 4. GİRİŞ SAYFASI ---------- */
+.admin-giris { display: grid; place-items: center; background: var(--bej); padding: 2rem 1rem; }
+.admin-giris__kutu { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 1rem; align-items: center; }
+.admin-giris__kutu > form { width: 100%; }
+.admin-giris__kutu .mesajlar { width: 100%; padding: 0; margin: 0; }
+
+/* ---------- 5. YAZDIRILABİLİR RAPOR ---------- */
+body.rapor { display: block; background: #fff; max-width: 900px; margin: 0 auto; padding: 2rem; }
+.rapor__ust { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--ana); padding-bottom: 1rem; margin-bottom: 1.5rem; }
+.rapor h2 { font-size: 1.15rem; margin: 1.75rem 0 .6rem; }
+.rapor .tablo { border: 1px solid var(--kum); }
+.rapor .tablo .toplam td { font-weight: 700; background: var(--bej); }
+.rapor__ikili { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+@media print {
+  body.rapor { padding: 0; }
+  .yazdirma-gizle { display: none; }
+  .tablo th { background: #eee !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ---------- 6. KÜÇÜK EKRAN MENÜ DÜĞMESİ (sadece küçük ekranlarda görünür) ---------- */
+.admin-ust .menu-dugme { display: none; }
+@media (max-width: 960px) { .admin-ust .menu-dugme { display: flex; } }
+

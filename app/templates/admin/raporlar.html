@@ -1,0 +1,31 @@
+{# Python kodu: app/bolumler/admin.py  ·  Sayfaya özel stiller: static/css/bolumler/admin.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/admin.css') }}">{% endblock %}
+{% block baslik %}Raporlar{% endblock %}
+{% block icerik %}
+<h1>Raporlar</h1>
+<p class="soluk">Tarih aralığı seçmezseniz tüm kayıtlar rapora girer.</p>
+<form method="get" class="filtre-satiri kart">
+  <label class="kucuk">Başlangıç <input type="date" name="baslangic" value="{{ baslangic }}"></label>
+  <label class="kucuk">Bitiş <input type="date" name="bitis" value="{{ bitis }}"></label>
+  <button class="dugme dugme--ikincil">Aralığı uygula</button>
+</form>
+
+<div class="admin-izgara">
+  <section class="kart">
+    <h2>Excel'e aktar</h2>
+    <ul class="sade-liste">
+      {% for kod, (baslik, _s, _f) in raporlar.items() %}
+        <li class="satir-arasi"><span>{{ baslik }}</span>
+          <a href="{{ url_for('admin_rapor.excel', tur=kod, baslangic=baslangic or None, bitis=bitis or None) }}" class="dugme dugme--kucuk dugme--ikincil">.xlsx indir</a></li>
+      {% endfor %}
+    </ul>
+  </section>
+  <section class="kart">
+    <h2>PDF özet rapor</h2>
+    <p>Bağış, başvuru, sahiplendirme ve kayıp ilanı özetlerini içeren yazdırılabilir rapor. Açılan sayfada
+      <strong>Ctrl + P</strong> → "PDF olarak kaydet" ile PDF alabilirsiniz.</p>
+    <a href="{{ url_for('admin_rapor.yazdir', baslangic=baslangic or None, bitis=bitis or None) }}" target="_blank" class="dugme">Raporu aç</a>
+  </section>
+</div>
+{% endblock %}

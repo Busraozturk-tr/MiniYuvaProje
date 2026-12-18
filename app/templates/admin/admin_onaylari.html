@@ -1,0 +1,53 @@
+{# Python kodu: app/bolumler/barinaklar.py  ·  Sayfaya özel stiller: static/css/bolumler/barinaklar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/barinaklar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}Admin Onayları{% endblock %}
+{% block icerik %}
+<h1>Barınak admini başvuruları</h1>
+<nav class="sekmeler">
+  {% for kod, ad in secenekler('admin_durum') %}
+    <a href="{{ url_for('admin_onay.liste', durum=kod) }}" class="{{ 'aktif' if durum == kod }}">{{ ad }} ({{ sayilar.get(kod, 0) }})</a>
+  {% endfor %}
+</nav>
+
+{% for k in basvurular %}
+  <article class="kart onay-karti">
+    <div class="satir-arasi">
+      <div>
+        <h2>{{ k.ad_soyad }} {{ rozet(k.admin_durum, 'admin_durum') }}</h2>
+        <p class="soluk kucuk">{{ k.email }}{% if k.telefon %} · {{ k.telefon }}{% endif %} · başvuru {{ k.olusturma | tarihsaat }}</p>
+      </div>
+      <div class="sag">
+        <strong><a href="{{ url_for('admin_barinak.detay', barinak_id=k.barinak_id) }}">{{ k.barinak_adi }}</a></strong>
+        {{ rozet(k.barinak_durum, 'barinak_durum') }}
+        <p class="kucuk soluk">{{ k.barinak_sehir or 'İl belirtilmedi' }} · {{ k.barinak_admin_sayisi }} onaylı admin</p>
+      </div>
+    </div>
+    {% if k.admin_red_nedeni %}<p class="mesaj mesaj--hata kucuk">Neden: {{ k.admin_red_nedeni }}</p>{% endif %}
+
+    <div class="onay-karti__islemler">
+      {% if k.admin_durum == 'onay_bekliyor' %}
+        <form method="post" action="{{ url_for('admin_onay.islem', kullanici_id=k.id) }}">
+          {{ csrf() }}<input type="hidden" name="geri_durum" value="{{ durum }}">
+          <button name="islem" value="onayla" class="dugme">Onayla</button></form>
+        <form method="post" action="{{ url_for('admin_onay.islem', kullanici_id=k.id) }}" class="satir-form">
+          {{ csrf() }}<input type="hidden" name="geri_durum" value="{{ durum }}">
+          <input name="neden" required placeholder="Red nedeni (yetkiliye e-postayla gider)">
+          <button name="islem" value="reddet" class="dugme dugme--tehlike">Reddet</button></form>
+      {% elif k.admin_durum == 'onaylandi' %}
+        <form method="post" action="{{ url_for('admin_onay.islem', kullanici_id=k.id) }}" class="satir-form">
+          {{ csrf() }}<input type="hidden" name="geri_durum" value="{{ durum }}">
+          <input name="neden" required placeholder="Yetkiyi kaldırma nedeni">
+          <button name="islem" value="yetki_kaldir" class="dugme dugme--tehlike">Yetkiyi kaldır</button></form>
+      {% else %}
+        <form method="post" action="{{ url_for('admin_onay.islem', kullanici_id=k.id) }}">
+          {{ csrf() }}<input type="hidden" name="geri_durum" value="{{ durum }}">
+          <button name="islem" value="tekrar_incele" class="dugme dugme--ikincil">Tekrar onay bekleyenlere al</button></form>
+      {% endif %}
+    </div>
+  </article>
+{% else %}
+  <p class="kart soluk">Bu durumda başvuru yok.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,73 @@
+{# Python kodu: app/bolumler/admin_sohbet.py  ·  Sayfaya özel stiller: static/css/bolumler/admin_sohbet.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/admin_sohbet.css') }}">{% endblock %}
+{% block baslik %}Admin Sohbeti{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+  <h1>Admin sohbeti</h1>
+  <a href="{{ url_for('admin_sohbet.oda') }}#son" class="dugme dugme--ikincil dugme--kucuk">↻ Yenile</a>
+</div>
+<p class="soluk">Sadece baş admin ve onaylı barınak adminleri bu odayı görebilir.
+  {% if bas_admin_mi() %}Baş admin olarak mesajları kaldırabilir ve adminleri sohbetten uzaklaştırabilirsiniz.{% endif %}</p>
+
+<div class="sohbet-duzeni">
+  <section class="kart sohbet">
+    <div class="sohbet__mesajlar">
+      {% for m in mesajlar %}
+        {% set benim = m.gonderen_id == g.kullanici.id %}
+        <article class="mesaj-balon {{ 'mesaj-balon--benim' if benim }} {{ 'mesaj-balon--bas' if m.rol == 'bas_admin' }} {{ 'mesaj-balon--silindi' if m.silindi }}" id="m{{ m.id }}">
+          <header>
+            <strong>{{ m.ad_soyad }}</strong>
+            <span class="kucuk soluk">{{ 'Baş admin' if m.rol == 'bas_admin' else (m.barinak_adi or 'Barınak admini') }} · {{ m.olusturma | tarihsaat }}</span>
+          </header>
+          {% if m.silindi and not bas_admin_mi() %}
+            <p class="soluk"><em>Bu mesaj baş admin tarafından kaldırıldı.</em></p>
+          {% else %}
+            <p>{{ m.icerik | satir_sonu }}</p>
+            {% if m.silindi %}<p class="kucuk kirmizi">Kaldırıldı{% if m.silen %} ({{ m.silen }}){% endif %} · diğer adminler göremiyor</p>{% endif %}
+          {% endif %}
+          {% if bas_admin_mi() %}
+            <form method="post" action="{{ url_for('admin_sohbet.mesaj_islem', mesaj_id=m.id) }}">
+              {{ csrf() }}
+              <button name="islem" value="{{ 'geri_al' if m.silindi else 'sil' }}" class="link-dugme kucuk {{ '' if m.silindi else 'kirmizi' }}">
+                {{ 'Geri al' if m.silindi else 'Kaldır' }}</button>
+            </form>
+          {% endif %}
+        </article>
+      {% else %}
+        <p class="soluk orta">Henüz mesaj yok. İlk mesajı siz yazın!</p>
+      {% endfor %}
+      <span id="son"></span>
+    </div>
+
+    {% if g.kullanici.sohbet_engelli %}
+      <p class="mesaj mesaj--hata">Baş admin sizi sohbetten uzaklaştırdı. Mesajları okuyabilir, ama yazamazsınız.</p>
+    {% else %}
+      <form method="post" class="sohbet__yaz">
+        {{ csrf() }}
+        <textarea name="icerik" rows="2" maxlength="{{ en_uzun }}" required placeholder="Mesajınızı yazın..."></textarea>
+        <button class="dugme">Gönder</button>
+      </form>
+    {% endif %}
+  </section>
+
+  <aside class="kart">
+    <h2>Katılımcılar <span class="soluk kucuk">({{ katilimcilar | length }})</span></h2>
+    <ul class="sade-liste katilimcilar">
+      {% for k in katilimcilar %}
+        <li class="satir-arasi">
+          <span><strong>{{ k.ad_soyad }}</strong><br>
+            <span class="kucuk soluk">{{ 'Baş admin' if k.rol == 'bas_admin' else k.barinak_adi }}</span>
+            {% if k.sohbet_engelli %}<span class="rozet rozet--kirmizi">Uzaklaştırıldı</span>{% endif %}</span>
+          {% if bas_admin_mi() and k.rol == 'barinak_admin' %}
+            <form method="post" action="{{ url_for('admin_sohbet.katilimci', kullanici_id=k.id) }}">
+              {{ csrf() }}<button class="link-dugme kucuk {{ '' if k.sohbet_engelli else 'kirmizi' }}">
+                {{ 'Yazmasına izin ver' if k.sohbet_engelli else 'Uzaklaştır' }}</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </aside>
+</div>
+{% endblock %}

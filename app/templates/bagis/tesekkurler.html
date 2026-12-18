@@ -1,0 +1,38 @@
+{# Python kodu: app/bolumler/bagis.py > tesekkurler()  ·  Sayfaya özel stiller: static/css/bolumler/bagis.css
+   3. ADIM: sonuç. Bağış numarası, kart son 4 hane ve bağışın kategorisindeki aylık hedef çubuğu. #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bagis.css') }}">{% endblock %}
+{% from "bagis/_adimlar.html" import adimlar %}
+{% block baslik %}Teşekkürler{% endblock %}
+{% block icerik %}
+<section class="kap bagis-adim-sayfasi">
+  {{ adimlar(3) }}
+  <div class="kart sonuc-karti orta">
+    <div class="sonuc-karti__ikon" aria-hidden="true">✓</div>
+    <h1>Bağışınız alındı, teşekkür ederiz! 🐾</h1>
+    <p><strong>{{ bagis.barinak_adi }}</strong> için yaptığınız <strong>{{ bagis.tutar | para }}</strong> tutarındaki
+      {{ 'aylık düzenli' if bagis.siklik == 'aylik' else '' }} bağış başarıyla tamamlandı.</p>
+
+    <dl class="ozet-listesi sonuc-karti__liste">
+      <div><dt>Bağış no</dt><dd><strong>MY-B{{ '%05d' % bagis.id }}</strong></dd></div>
+      <div><dt>Ne için</dt><dd>{{ bagis.kategori | etiket('bagis_kategori') }}</dd></div>
+      <div><dt>Kart</dt><dd>{{ bagis.odeme_ref or '-' }}</dd></div>
+      <div><dt>Tarih</dt><dd>{{ bagis.olusturma | tarihsaat }}</dd></div>
+    </dl>
+
+    {% if hedef %}
+      <div class="sonuc-karti__hedef">
+        <div class="satir-arasi kucuk"><strong>Bu ayın {{ hedef.ad | lower }} hedefi</strong>
+          <span>{{ hedef.toplanan | para }} / {{ hedef.hedef | para }}</span></div>
+        <span class="cubuk"><span style="width: {{ hedef.yuzde }}%"></span></span>
+      </div>
+    {% endif %}
+
+    <p class="soluk kucuk">Bağış makbuzu <strong>{{ bagis.email }}</strong> adresine gönderildi.</p>
+    <div class="dugme-grubu dugme-grubu--orta">
+      <a href="{{ url_for('hayvanlar.liste', barinak=bagis.barinak_id) }}" class="dugme">Bu barınaktaki dostlara göz at</a>
+      <a href="{{ url_for('bagis.index') }}" class="dugme dugme--ikincil">Yeni bağış yap</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

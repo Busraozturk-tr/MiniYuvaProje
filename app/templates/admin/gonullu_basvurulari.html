@@ -1,0 +1,43 @@
+{# Python kodu: app/bolumler/gonullu.py  ·  Sayfaya özel stiller: static/css/bolumler/gonullu.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/gonullu.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}{{ baslik }} başvuruları{% endblock %}
+{% block icerik %}
+<h1>{{ baslik }} başvuruları</h1>
+<nav class="sekmeler">
+  {% for kod, ad in secenekler('basit_durum') %}<a href="?durum={{ kod }}" class="{{ 'aktif' if durum == kod }}">{{ ad }}</a>{% endfor %}
+  <a href="?durum=hepsi" class="{{ 'aktif' if durum == 'hepsi' }}">Tümü</a>
+</nav>
+{% for b in basvurular %}
+  <article class="kart basvuru-satiri">
+    <div>
+      <h3>{{ b.ad_soyad }} {{ rozet(b.durum, 'basit_durum') }}</h3>
+      <p class="kucuk soluk">{{ b.email }}{% if b.telefon %} · {{ b.telefon }}{% endif %}{% if b.sehir %} · {{ b.sehir }}{% endif %} · {{ b.olusturma | tarih }}</p>
+      <dl class="ozet-listesi kucuk">
+        {% if tip == 'gecici' %}
+          <div><dt>Ev tipi</dt><dd>{{ b.ev_tipi | etiket('ev_tipi') }}</dd></div>
+          <div><dt>Süre</dt><dd>{{ b.sure_hafta }} hafta</dd></div>
+          <div><dt>Türler</dt><dd>{{ b.tur_tercihi or '-' }}</dd></div>
+        {% else %}
+          <div><dt>Alanlar</dt><dd>{% for a in b.alanlar.split(',') %}{{ a | etiket('gonullu_alan') }}{{ ', ' if not loop.last }}{% endfor %}</dd></div>
+          <div><dt>Günler</dt><dd>{% for d in b.gunler.split(',') %}{{ d | etiket('gun') }}{{ ', ' if not loop.last }}{% endfor %}</dd></div>
+        {% endif %}
+        {% if b.deneyim %}<div><dt>Deneyim</dt><dd>{{ b.deneyim }}</dd></div>{% endif %}
+        {% if b.notlar %}<div><dt>Not</dt><dd>{{ b.notlar }}</dd></div>{% endif %}
+      </dl>
+    </div>
+    <form method="post" action="{{ url_for('admin_gy.islem', tip=tip, basvuru_id=b.id) }}" class="form">
+      {{ csrf() }}
+      <label>Admin notu <textarea name="admin_notu" rows="2">{{ b.admin_notu or '' }}</textarea></label>
+      <div class="dugme-grubu">
+        <button name="durum" value="onaylandi" class="dugme dugme--kucuk">Onayla</button>
+        <button name="durum" value="reddedildi" class="dugme dugme--kucuk dugme--cizgi">Reddet</button>
+        <button name="durum" value="beklemede" class="link-dugme kucuk">Beklemeye al</button>
+      </div>
+    </form>
+  </article>
+{% else %}
+  <p class="soluk">Başvuru yok.</p>
+{% endfor %}
+{% endblock %}

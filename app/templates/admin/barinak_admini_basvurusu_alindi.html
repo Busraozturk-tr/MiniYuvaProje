@@ -1,0 +1,14 @@
+{# Python kodu: app/bolumler/barinaklar.py  ·  Sayfaya özel stiller: static/css/bolumler/barinaklar.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/barinaklar.css') }}">{% endblock %}
+{% block baslik %}Başvurunuz Alındı{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi form-sayfasi--dar">
+  <div class="kart">
+    <h1>Başvurunuz alındı 🐾</h1>
+    <p>Barınak admini başvurunuz site yöneticisine iletildi. Durumu <strong>onay bekliyor</strong>.</p>
+    <p class="soluk">Onaylandığında e-posta ile bilgilendirileceksiniz. Onaydan önce yönetim paneline giriş yapılamaz.</p>
+    <a href="{{ url_for('anasayfa.index') }}" class="dugme dugme--ikincil">Ana sayfaya dön</a>
+  </div>
+</section>
+{% endblock %}

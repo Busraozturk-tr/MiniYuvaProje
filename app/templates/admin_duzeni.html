@@ -1,0 +1,82 @@
+{#
+  ======================================================================
+  ADMİN ANA ŞABLONU: soldaki yan menü + içerik alanı.
+  Tüm admin sayfaları {% extends "admin_duzeni.html" %} ile bunu genişletir ve
+  {% block baslik %} (sekme başlığı) ile {% block icerik %} (sayfa içeriği) bloklarını doldurur.
+  Menüye yeni bağlantı eklemek için aşağıdaki <nav> bölümüne bakın.
+  Stiller: static/css/temel.css, bilesenler.css ve admin.css
+  ======================================================================
+#}
+{% from "_makrolar.html" import flash_mesajlari with context %}
+<!DOCTYPE html>
+<html lang="tr" data-tema="{{ 'koyu' if request.cookies.get('tema') == 'koyu' else 'acik' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}Admin{% endblock %} | {{ site_adi }} Yönetim</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/temel.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bilesenler.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% block ek_stil %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/gece.css') }}">{# gece modu en son yüklenir #}
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-simge.png') }}">
+</head>
+<body class="admin">
+  <input type="checkbox" id="admin-menu-ac" class="menu-ac">
+  <aside class="yan-menu">
+    <a href="{{ url_for('admin.ozet') }}" class="logo"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="30" height="30"><span>{{ site_adi }}</span></a>
+    {% set ep = request.endpoint or '' %}
+    <nav>
+      {# Menü role göre değişir: baş admin her şeyi, barınak admini sadece kendi barınağının işlerini görür #}
+      <p class="yan-menu__grup">Genel</p>
+      <a href="{{ url_for('admin.ozet') }}" class="{{ 'aktif' if ep == 'admin.ozet' }}">Özet</a>
+      <a href="{{ url_for('admin_sohbet.oda') }}" class="{{ 'aktif' if ep.startswith('admin_sohbet') }}">Admin sohbeti{% if okunmamis_sohbet %} <span class="sayac">{{ okunmamis_sohbet }}</span>{% endif %}</a>
+      {% if bas_admin_mi() %}
+        <p class="yan-menu__grup">Barınaklar</p>
+        <a href="{{ url_for('admin_barinak.liste') }}" class="{{ 'aktif' if ep.startswith('admin_barinak') }}">Barınaklar</a>
+        <a href="{{ url_for('admin_onay.liste') }}" class="{{ 'aktif' if ep.startswith('admin_onay') }}">Admin onayları{% if bekleyen_admin %} <span class="sayac">{{ bekleyen_admin }}</span>{% endif %}</a>
+      {% else %}
+        <a href="{{ url_for('admin_barinak.benim') }}" class="{{ 'aktif' if ep.startswith('admin_barinak') }}">Barınağım ve IBAN</a>
+      {% endif %}
+      <p class="yan-menu__grup">Sahiplendirme</p>
+      <a href="{{ url_for('admin_hayvan.liste') }}" class="{{ 'aktif' if ep.startswith('admin_hayvan') }}">Hayvanlar</a>
+      <a href="{{ url_for('admin_basvuru.liste') }}" class="{{ 'aktif' if ep.startswith('admin_basvuru') }}">Başvurular</a>
+      <a href="{{ url_for('admin_takip.liste') }}" class="{{ 'aktif' if ep.startswith('admin_takip') }}">Takipler</a>
+      <p class="yan-menu__grup">Destek</p>
+      <a href="{{ url_for('admin_bagis.liste') }}" class="{{ 'aktif' if ep.startswith('admin_bagis') }}">Bağışlar</a>
+      {% if bas_admin_mi() %}
+        <a href="{{ url_for('admin_gy.gecici_yuva') }}" class="{{ 'aktif' if ep == 'admin_gy.gecici_yuva' }}">Geçici yuva</a>
+        <a href="{{ url_for('admin_gy.gonullu') }}" class="{{ 'aktif' if ep == 'admin_gy.gonullu' }}">Gönüllüler</a>
+        <p class="yan-menu__grup">Topluluk</p>
+        <a href="{{ url_for('admin_kayip.liste') }}" class="{{ 'aktif' if ep.startswith('admin_kayip') }}">Kayıp ilanları</a>
+        <a href="{{ url_for('admin_forum.konular') }}" class="{{ 'aktif' if ep == 'admin_forum.konular' }}">Sohbet konuları</a>
+        <a href="{{ url_for('admin_forum.sikayetler') }}" class="{{ 'aktif' if ep == 'admin_forum.sikayetler' }}">Şikayetler</a>
+        <a href="{{ url_for('admin_kullanici.liste') }}" class="{{ 'aktif' if ep.startswith('admin_kullanici') }}">Kullanıcılar</a>
+        <p class="yan-menu__grup">İçerik ve rapor</p>
+        <a href="{{ url_for('admin_bakim.liste') }}" class="{{ 'aktif' if ep in ('admin_bakim.liste', 'admin_bakim.form') }}">Bakım yazıları</a>
+        <a href="{{ url_for('admin_bakim.irklar') }}" class="{{ 'aktif' if 'irk' in ep }}">Irk sayfaları</a>
+        <a href="{{ url_for('admin_rapor.index') }}" class="{{ 'aktif' if ep.startswith('admin_rapor') }}">Raporlar</a>
+        <a href="{{ url_for('admin.loglar') }}" class="{{ 'aktif' if ep == 'admin.loglar' }}">İşlem geçmişi (log)</a>
+      {% endif %}
+    </nav>
+  </aside>
+
+  <div class="admin-govde">
+    <header class="admin-ust">
+      <label for="admin-menu-ac" class="menu-dugme" aria-label="Menü"><span></span><span></span><span></span></label>
+      <div class="admin-ust__sag">
+        <a href="{{ url_for('anasayfa.tema') }}" class="tema-dugme" title="{{ 'Gündüz moduna geç' if request.cookies.get('tema') == 'koyu' else 'Gece moduna geç' }}" aria-label="{{ 'Gündüz moduna geç' if request.cookies.get('tema') == 'koyu' else 'Gece moduna geç' }}">{{ '☀️' if request.cookies.get('tema') == 'koyu' else '🌙' }}</a>
+        <a href="{{ url_for('anasayfa.index') }}" target="_blank">Siteyi gör ↗</a>
+        <a href="{{ url_for('panel.bildirimler') }}">Bildirimler{% if okunmamis_bildirim %} <span class="sayac">{{ okunmamis_bildirim }}</span>{% endif %}</a>
+        <a href="{{ url_for('panel.profil') }}" title="Bilgilerim ve şifre değiştirme">{{ g.kullanici.ad_soyad }} · {{ g.kullanici.rol | etiket('rol') }}</a>
+        <form method="post" action="{{ url_for('hesap.cikis') }}">{{ csrf() }}<button class="link-dugme">Çıkış</button></form>
+      </div>
+    </header>
+    <main class="admin-icerik">
+      {{ flash_mesajlari() }}
+      {% block icerik %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

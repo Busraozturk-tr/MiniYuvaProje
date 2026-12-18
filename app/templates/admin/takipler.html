@@ -1,0 +1,35 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, sayfalama with context %}
+{% block baslik %}Takipler{% endblock %}
+{% block icerik %}
+<h1>1 aylık takipler</h1>
+<nav class="sekmeler">
+  {% for kod, ad in secenekler('sahiplendirme_durum') %}<a href="?durum={{ kod }}" class="{{ 'aktif' if durum == kod }}">{{ ad }}</a>{% endfor %}
+  <a href="?durum=hepsi" class="{{ 'aktif' if durum == 'hepsi' }}">Tümü</a>
+</nav>
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th>Hayvan</th><th>Sahiplenen</th><th>Başlangıç</th><th>İlerleme</th><th>Uyarılar</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+      {% for s in sayfa.kayitlar %}
+        <tr>
+          <td><strong>{{ s.hayvan_adi }}</strong></td>
+          <td>{{ s.ad_soyad }}</td>
+          <td>{{ s.baslangic | tarih }}</td>
+          <td><div class="cubuk cubuk--ince"><span style="width: {{ (s.biten * 25) }}%"></span></div><span class="kucuk">{{ s.biten }}/4 değerlendirildi</span></td>
+          <td class="kucuk">
+            {% if s.bekleyen %}<span class="rozet rozet--mavi">{{ s.bekleyen }} yeni yükleme</span>{% endif %}
+            {% if s.geciken %}<span class="rozet rozet--kirmizi">{{ s.geciken }} gecikme</span>{% endif %}
+            {% if s.endise %}<span class="rozet rozet--kirmizi">{{ s.endise }} endişe</span>{% endif %}
+          </td>
+          <td>{{ rozet(s.durum, 'sahiplendirme_durum') }}</td>
+          <td class="sag"><a href="{{ url_for('admin_takip.detay', sahiplendirme_id=s.id) }}" class="dugme dugme--kucuk dugme--ikincil">Aç</a></td>
+        </tr>
+      {% else %}<tr><td colspan="7" class="soluk">Kayıt yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ sayfalama(sayfa) }}
+{% endblock %}

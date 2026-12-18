@@ -1,0 +1,41 @@
+{# Python kodu: app/bolumler/admin.py  ·  Sayfaya özel stiller: static/css/bolumler/admin.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/admin.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, sayfalama with context %}
+{% block baslik %}Kullanıcılar{% endblock %}
+{% block icerik %}
+<h1>Kullanıcılar <span class="soluk kucuk">({{ sayfa.toplam }})</span></h1>
+<form method="get" class="filtre-satiri">
+  <input name="kelime" value="{{ kelime }}" placeholder="Ad veya e-posta ara">
+  <select name="filtre">
+    <option value="">Herkes</option>
+    <option value="engelli" {{ 'selected' if filtre == 'engelli' }}>Engelli kullanıcılar</option>
+    <option value="bas_admin" {{ 'selected' if filtre == 'bas_admin' }}>Baş adminler</option>
+    <option value="barinak_admin" {{ 'selected' if filtre == 'barinak_admin' }}>Barınak adminleri</option>
+  </select>
+  <button class="dugme dugme--ikincil">Filtrele</button>
+</form>
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th>Ad soyad</th><th>E-posta</th><th>Şehir</th><th>Üyelik</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+      {% for k in sayfa.kayitlar %}
+        <tr>
+          <td><strong>{{ k.ad_soyad }}</strong></td>
+          <td>{{ k.email }}</td>
+          <td>{{ k.sehir or '-' }}</td>
+          <td>{{ k.olusturma | tarih }}</td>
+          <td>
+            {% if k.rol != 'kullanici' %}<span class="rozet rozet--mavi">{{ k.rol | etiket('rol') }}</span>{% endif %}
+            {% if k.barinak_adi %}<span class="kucuk soluk">{{ k.barinak_adi }}</span>{% endif %}
+            {% if k.rol == 'barinak_admin' and k.admin_durum != 'onaylandi' %}{{ rozet(k.admin_durum, 'admin_durum') }}{% endif %}
+            {% if k.engelli %}<span class="rozet rozet--kirmizi">Engelli</span>{% endif %}
+          </td>
+          <td class="sag"><a href="{{ url_for('admin_kullanici.detay', kullanici_id=k.id) }}" class="dugme dugme--kucuk dugme--ikincil">Detay</a></td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="soluk">Kullanıcı bulunamadı.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ sayfalama(sayfa) }}
+{% endblock %}

@@ -1,0 +1,43 @@
+{# Python kodu: app/bolumler/gonullu.py  ·  Sayfaya özel stiller: static/css/bolumler/gonullu.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/gonullu.css') }}">{% endblock %}
+{% from "_makrolar.html" import secim_kutusu with context %}
+{% block baslik %}Geçici Yuva Ol{% endblock %}
+{% block icerik %}
+<section class="sayfa-basi">
+  <div class="kap">
+    <h1>Geçici yuva ol</h1>
+    <p class="soluk">Sahiplenemiyor ama birkaç hafta bir dosta evinizi açabiliyorsanız, barınakta yer açılmasına ve
+      özellikle yavruların, ameliyat sonrası iyileşen hayvanların daha sakin bir ortamda toparlanmasına yardım edersiniz.</p>
+  </div>
+</section>
+<section class="kap iki-sutun">
+  <div class="metin">
+    <h2>Nasıl işler?</h2>
+    <ul>
+      <li>Mama, kum ve veteriner masrafları Mini Yuva tarafından karşılanır.</li>
+      <li>Bakım süresi genellikle 2-8 hafta arasındadır.</li>
+      <li>Hayvan sahiplendirilene kadar ekibimiz sizinle düzenli iletişimde olur.</li>
+      <li>Geçici yuvadaki hayvanın profili sitede yayında kalır.</li>
+    </ul>
+  </div>
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    {% if not g.kullanici %}<p class="mesaj mesaj--bilgi">Başvuru için <a href="{{ url_for('hesap.giris', sonraki=request.path) }}">giriş yapmalısınız</a>.</p>{% endif %}
+    <label>Ev tipi {{ secim_kutusu('ev_tipi', 'ev_tipi', form.ev_tipi, 'Seçin', True) }}</label>
+    <label>Kaç hafta bakabilirsiniz? <input type="number" name="sure_hafta" min="1" max="26" required value="{{ form.sure_hafta or 4 }}"></label>
+    <fieldset>
+      <legend>Hangi türlere bakabilirsiniz?</legend>
+      <div class="secim-satiri">
+        {% for kod, ad in secenekler('tur') %}
+          <label class="secim-hap"><input type="checkbox" name="tur" value="{{ ad }}"><span>{{ ad }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label>Deneyiminiz <textarea name="deneyim" rows="3">{{ form.deneyim }}</textarea></label>
+    <label>Notlar <span class="soluk">(evdeki diğer hayvanlar, uygun olmadığınız tarihler...)</span><textarea name="notlar" rows="3">{{ form.notlar }}</textarea></label>
+    <label class="onay"><input type="checkbox" name="kvkk" required> <span><a href="{{ url_for('anasayfa.kvkk') }}" target="_blank">KVKK metnini</a> okudum, bilgilerimin başvurum için işlenmesini kabul ediyorum.</span></label>
+    <button class="dugme">Başvur</button>
+  </form>
+</section>
+{% endblock %}

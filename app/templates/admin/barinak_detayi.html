@@ -1,0 +1,49 @@
+{# Python kodu: app/bolumler/barinaklar.py  ·  Sayfaya özel stiller: static/css/bolumler/barinaklar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/barinaklar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}{{ b.ad }}{% endblock %}
+{% block icerik %}
+{% if bas_admin_mi() %}<p class="yol"><a href="{{ url_for('admin_barinak.liste') }}">Barınaklar</a> / {{ b.ad }}</p>{% endif %}
+<div class="satir-arasi">
+  <h1>{{ b.ad }}</h1>
+  {{ rozet(b.durum, 'barinak_durum') }}
+</div>
+
+<div class="sayi-kartlari">
+  <a href="{{ url_for('admin_hayvan.liste', barinak=b.id) }}" class="sayi-karti"><strong>{{ sayilar.hayvan }}</strong><span>Yayındaki / süreçteki hayvan</span></a>
+  <div class="sayi-karti"><strong>{{ sayilar.sahiplenilen }}</strong><span>Sahiplendirilen</span></div>
+  <a href="{{ url_for('admin_bagis.liste', barinak=b.id) }}" class="sayi-karti"><strong>{{ sayilar.bagis | para }}</strong><span>Toplanan bağış</span></a>
+</div>
+
+<div class="admin-izgara">
+  <section class="kart">
+    <h2>Barınak ve IBAN bilgileri</h2>
+    <form method="post" class="form">
+      {{ csrf() }}
+      {% include "barinak_formu.html" %}
+      {% if bas_admin_mi() %}
+        <label>Barınak durumu
+          <select name="durum">
+            {% for kod, ad in secenekler('barinak_durum') %}<option value="{{ kod }}" {{ 'selected' if b.durum == kod }}>{{ ad }}</option>{% endfor %}
+          </select></label>
+        <p class="ipucu">Pasif barınağın hayvanları ve IBAN'ı sitede görünmez.</p>
+      {% endif %}
+      <button class="dugme">Kaydet</button>
+    </form>
+  </section>
+
+  <section class="kart">
+    <h2>Barınak adminleri</h2>
+    <ul class="sade-liste">
+      {% for a in adminler %}
+        <li class="satir-arasi">
+          <span><strong>{{ a.ad_soyad }}</strong><br><span class="kucuk soluk">{{ a.email }}</span></span>
+          {{ rozet(a.admin_durum, 'admin_durum') }}
+        </li>
+      {% else %}<li class="soluk">Bu barınağın henüz barınak admini yok{% if bas_admin_mi() %}; baş admin olarak siz yönetiyorsunuz{% endif %}.</li>{% endfor %}
+    </ul>
+    {% if bas_admin_mi() %}<a href="{{ url_for('admin_onay.liste') }}" class="ok-link">Admin onaylarına git →</a>{% endif %}
+  </section>
+</div>
+{% endblock %}

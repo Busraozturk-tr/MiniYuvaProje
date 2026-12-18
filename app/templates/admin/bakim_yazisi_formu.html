@@ -1,0 +1,30 @@
+{# Python kodu: app/bolumler/bakim.py  ·  Sayfaya özel stiller: static/css/bolumler/bakim.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bakim.css') }}">{% endblock %}
+{% from "_makrolar.html" import secim_kutusu with context %}
+{% block baslik %}{{ 'Yazıyı düzenle' if yazi else 'Yeni yazı' }}{% endblock %}
+{% block icerik %}
+<p class="yol"><a href="{{ url_for('admin_bakim.liste') }}">Bakım rehberi</a> / {{ yazi.baslik if yazi else 'Yeni' }}</p>
+<h1>{{ 'Yazıyı düzenle' if yazi else 'Yeni yazı' }}</h1>
+<div class="admin-izgara admin-izgara--genis-dar">
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    <div class="form__ikili">
+      <label>Başlık <input name="baslik" required value="{{ form.baslik or '' }}"></label>
+      <label>Kategori {{ secim_kutusu('kategori', 'bakim_kategori', form.kategori, 'Seçin', True) }}</label>
+    </div>
+    <label>Kısa özet <span class="soluk">(liste sayfasında görünür)</span><input name="ozet" maxlength="255" value="{{ form.ozet or '' }}"></label>
+    <label>İçerik <textarea name="icerik" rows="18" required class="kod-alani">{{ form.icerik or '' }}</textarea></label>
+    <label class="onay"><input type="checkbox" name="yayinda" {{ 'checked' if form.yayinda }}> <span>Yayında</span></label>
+    <button class="dugme">Kaydet</button>
+  </form>
+  <aside class="kart">
+    <h3>Yazım kuralları</h3>
+    <ul class="sade-liste kucuk">
+      <li>Boş satır bırakmak = yeni paragraf</li>
+      <li><code>## Başlık</code> = ara başlık</li>
+      <li><code>- madde</code> = madde işaretli liste</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

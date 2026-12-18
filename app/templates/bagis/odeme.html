@@ -1,0 +1,88 @@
+{# Python kodu: app/bolumler/bagis.py > odeme()  ·  Sayfaya özel stiller: static/css/bolumler/bagis.css
+   2. ADIM: kart bilgileri. Kart numarası ve CVC kaydedilmez; hata olursa kart alanları güvenlik için boş gelir. #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bagis.css') }}">{% endblock %}
+{% from "bagis/_adimlar.html" import adimlar %}
+{% block baslik %}Kart Bilgileri · Bağış{% endblock %}
+{% block icerik %}
+<section class="kap bagis-adim-sayfasi">
+  {{ adimlar(2) }}
+  <div class="bagis-duzeni">
+    <form method="post" class="form kart">
+      {{ csrf() }}
+      <h1 class="adim-baslik">Kart bilgileri</h1>
+
+      {# Kartın ön yüzü (görsel) #}
+      <div class="kredi-karti" aria-hidden="true">
+        <div class="kredi-karti__ust"><span>KART</span><span class="kredi-karti__cip"></span></div>
+        <div class="kredi-karti__no">•••• •••• •••• ••••</div>
+        <div class="kredi-karti__alt">
+          <span><small>Kart sahibi</small>{{ kart_isim | upper if kart_isim else 'AD SOYAD' }}</span>
+          <span><small>Son kul.</small>AA/YY</span>
+        </div>
+      </div>
+
+      <label>Kart üzerindeki ad soyad
+        <input name="kart_isim" required minlength="3" maxlength="60" autocomplete="cc-name" value="{{ kart_isim }}"></label>
+      <label>Kart numarası
+        <input name="kart_no" id="kart-no" required inputmode="numeric" autocomplete="cc-number" maxlength="23"
+               placeholder="0000 0000 0000 0000" class="kart-no-alani"></label>
+      <div class="form__ikili">
+        <label>Son kullanma tarihi
+          <input name="kart_skt" id="kart-skt" required inputmode="numeric" autocomplete="cc-exp" maxlength="5"
+                 pattern="(0[1-9]|1[0-2])/[0-9]{2}" placeholder="AA/YY"></label>
+        <label>Güvenlik kodu (CVC)
+          <input name="kart_cvc" required inputmode="numeric" autocomplete="cc-csc" maxlength="4"
+                 pattern="[0-9]{3,4}" placeholder="123"></label>
+      </div>
+
+      <button class="dugme dugme--tam">🔒 {{ taslak.tutar | para }} öde</button>
+      <p class="ipucu orta">Kart bilgileriniz saklanmaz.</p>
+    </form>
+
+    <aside>
+      <div class="kart bagis-ozeti">
+        <h3>Bağış özeti</h3>
+        <dl class="ozet-listesi">
+          <div><dt>Barınak</dt><dd><strong>{{ barinak.ad }}</strong></dd></div>
+          <div><dt>Ne için</dt><dd>{{ taslak.kategori | etiket('bagis_kategori') }}{% if ihtiyac %} · {{ ihtiyac.baslik }}{% endif %}</dd></div>
+          <div><dt>Sıklık</dt><dd>{{ 'Aylık düzenli' if taslak.siklik == 'aylik' else 'Tek seferlik' }}</dd></div>
+          <div><dt>Bağışçı</dt><dd>{{ taslak.ad }}</dd></div>
+        </dl>
+        <div class="bagis-ozeti__toplam"><span>Toplam</span><strong>{{ taslak.tutar | para }}</strong></div>
+        <a href="{{ url_for('bagis.index') }}#tutar" class="kucuk">← Tutarı veya bilgileri değiştir</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+{#
+  KÜÇÜK JAVASCRIPT: yazarken otomatik biçim (sadece görünüş; JavaScript kapalıysa form yine çalışır).
+  - Kart numarası: her 4 rakamda bir boşluk eklenir  ->  1234 5678 9012 3456
+  - Son kullanma: 2 rakam yazılınca "/" eklenir       ->  12/30
+  Rakam dışındaki karakterler silinir. Sunucu (bagis.py) boşlukları ve "/" işaretini zaten kendisi ayırır.
+#}
+<script>
+  (function () {
+    var kartNo = document.getElementById("kart-no");
+    var skt = document.getElementById("kart-skt");
+
+    kartNo.addEventListener("input", function () {
+      var rakamlar = kartNo.value.replace(/\D/g, "").slice(0, 19);
+      kartNo.value = rakamlar.replace(/(\d{4})(?=\d)/g, "$1 ");
+    });
+
+    skt.addEventListener("input", function (olay) {
+      var rakamlar = skt.value.replace(/\D/g, "").slice(0, 4);
+      var siliyor = olay.inputType && olay.inputType.indexOf("delete") === 0;
+      if (rakamlar.length > 2) {
+        skt.value = rakamlar.slice(0, 2) + "/" + rakamlar.slice(2);
+      } else if (rakamlar.length === 2 && !siliyor) {
+        skt.value = rakamlar + "/";
+      } else {
+        skt.value = rakamlar;
+      }
+    });
+  })();
+</script>
+{% endblock %}

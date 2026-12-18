@@ -1,0 +1,67 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import hayvan_karti, sayfalama, secim_kutusu, bos_durum with context %}
+{% block baslik %}Sahiplen{% endblock %}
+{% block icerik %}
+<section class="sayfa-basi">
+  <div class="kap">
+    <h1>{{ 'Sahiplendirilenler' if secim.durum == 'sahiplenildi' else 'Yuva arayan dostlarımız' }}</h1>
+    <p class="soluk">{{ sayfa.toplam }} sonuç{% if secili_barinak %} · <strong>{{ secili_barinak.ad }}</strong> barınağında{% endif %}</p>
+  </div>
+</section>
+
+<section class="kap liste-duzeni">
+  {# Filtreler: JavaScript yok, form GET ile gönderilir #}
+  <aside>
+    <form method="get" class="form filtre kart">
+      {# Barınağa göre filtre: sadece aktif barınaklar listelenir #}
+      <label>Barınak
+        <select name="barinak">
+          <option value="">Tüm barınaklar</option>
+          {% for b in barinaklar %}
+            <option value="{{ b.id }}" {{ 'selected' if secim.barinak == b.id | string }}>{{ b.ad }}{% if b.sehir %} ({{ b.sehir }}){% endif %}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Tür {{ secim_kutusu('tur', 'tur', secim.tur, 'Tümü') }}</label>
+      <label>Cinsiyet {{ secim_kutusu('cinsiyet', 'cinsiyet', secim.cinsiyet, 'Tümü') }}</label>
+      <label>Yaş
+        <select name="yas">
+          <option value="">Tümü</option>
+          {% for kod, (ad, _a, _u) in YAS_GRUPLARI.items() %}
+            <option value="{{ kod }}" {{ 'selected' if secim.yas == kod }}>{{ ad }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Boyut {{ secim_kutusu('boyut', 'boyut', secim.boyut, 'Tümü') }}</label>
+      <label>Göster
+        <select name="durum">
+          <option value="">Yuva arayanlar</option>
+          <option value="sahiplenildi" {{ 'selected' if secim.durum == 'sahiplenildi' }}>Sahiplendirilenler</option>
+        </select>
+      </label>
+      <label>Sırala
+        <select name="sirala">
+          <option value="yeni" {{ 'selected' if secim.sirala == 'yeni' }}>En yeni</option>
+          <option value="uzun" {{ 'selected' if secim.sirala == 'uzun' }}>En uzun bekleyen</option>
+          <option value="genc" {{ 'selected' if secim.sirala == 'genc' }}>En genç</option>
+        </select>
+      </label>
+      <button class="dugme dugme--tam">Filtrele</button>
+      <a href="{{ url_for('hayvanlar.liste') }}" class="temizle">Filtreleri temizle</a>
+    </form>
+  </aside>
+
+  <div>
+    {% if sayfa.kayitlar %}
+      <div class="izgara izgara--3">
+        {% for h in sayfa.kayitlar %}{{ hayvan_karti(h, favoriler) }}{% endfor %}
+      </div>
+      {{ sayfalama(sayfa) }}
+    {% else %}
+      {{ bos_durum('Bu filtrelere uygun hayvan bulunamadı.', url_for('hayvanlar.liste'), 'Filtreleri temizle') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

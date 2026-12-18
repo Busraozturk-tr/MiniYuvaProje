@@ -1,0 +1,91 @@
+{# Python kodu: app/bolumler/admin.py  ·  Sayfaya özel stiller: static/css/bolumler/admin.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/admin.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}{{ k.ad_soyad }}{% endblock %}
+{% block icerik %}
+<p class="yol"><a href="{{ url_for('admin_kullanici.liste') }}">Kullanıcılar</a> / {{ k.ad_soyad }}</p>
+<div class="satir-arasi">
+  <h1>{{ k.ad_soyad }}</h1>
+  <span>{% if k.rol != 'kullanici' %}<span class="rozet rozet--mavi">{{ k.rol | etiket('rol') }}</span>{% endif %}
+    {% if k.engelli %}<span class="rozet rozet--kirmizi">Engelli</span>{% endif %}</span>
+</div>
+
+{% if k.engelli %}<p class="mesaj mesaj--hata">Engelleme nedeni: {{ k.engel_nedeni }}</p>{% endif %}
+
+<div class="admin-izgara">
+  <section class="kart">
+    <h2>Bilgiler</h2>
+    <dl class="ozet-listesi">
+      <div><dt>E-posta</dt><dd>{{ k.email }}</dd></div>
+      <div><dt>Telefon</dt><dd>{{ k.telefon or '-' }}</dd></div>
+      <div><dt>Şehir</dt><dd>{{ k.sehir or '-' }}</dd></div>
+      {% if k.barinak_adi %}<div><dt>Barınak</dt><dd><a href="{{ url_for('admin_barinak.detay', barinak_id=k.barinak_id) }}">{{ k.barinak_adi }}</a></dd></div>
+      <div><dt>Admin durumu</dt><dd>{{ k.admin_durum | etiket('admin_durum') }}</dd></div>{% endif %}
+      <div><dt>Üyelik</dt><dd>{{ k.olusturma | tarihsaat }}</dd></div>
+      <div><dt>Hakkındaki şikayet</dt><dd>{{ sikayet_sayisi }}</dd></div>
+    </dl>
+  </section>
+
+  {% if k.id != g.kullanici.id %}
+  <section class="kart">
+    <h2>İşlemler</h2>
+    {% if k.engelli %}
+      <form method="post" action="{{ url_for('admin_kullanici.islem', kullanici_id=k.id) }}">{{ csrf() }}
+        <button name="islem" value="engeli_kaldir" class="dugme dugme--ikincil">Engeli kaldır</button></form>
+    {% else %}
+      <form method="post" action="{{ url_for('admin_kullanici.islem', kullanici_id=k.id) }}" class="form">
+        {{ csrf() }}<input type="hidden" name="islem" value="engelle">
+        <label>Engelleme nedeni <input name="neden" required placeholder="Örn: Takip sürecini tamamlamadı"></label>
+        <p class="ipucu">Engellenen kullanıcı giriş yapamaz; bekleyen başvuruları iptal edilir.</p>
+        <button class="dugme dugme--tehlike">Engelle</button>
+      </form>
+    {% endif %}
+    <hr>
+    {# --- Şifre yenileme: kişi şifresini unuttuysa yeni şifre belirlenir --- #}
+    <form method="post" action="{{ url_for('admin_kullanici.islem', kullanici_id=k.id) }}" class="form">
+      {{ csrf() }}<input type="hidden" name="islem" value="sifre">
+      <h3>Şifre yenile</h3>
+      <div class="form__ikili">
+        <label>Yeni şifre <input type="password" name="yeni_sifre" required minlength="8" autocomplete="new-password"></label>
+        <label>Yeni şifre tekrar <input type="password" name="yeni_sifre_tekrar" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <p class="ipucu">Eski şifre görülemez (güvenlik için şifreler şifrelenmiş saklanır). Yeni şifreyi kişiye siz iletin;
+        kişiye "şifreniz yenilendi" e-postası gider, şifrenin kendisi gönderilmez.</p>
+      <button class="dugme dugme--ikincil">Şifreyi yenile</button>
+    </form>
+    <hr>
+    {% if k.rol == 'barinak_admin' %}
+      <a href="{{ url_for('admin_onay.liste', durum=k.admin_durum) }}" class="dugme dugme--cizgi">Admin onayları sayfasında yönet</a>
+    {% else %}
+    <form method="post" action="{{ url_for('admin_kullanici.islem', kullanici_id=k.id) }}">{{ csrf() }}
+      <button name="islem" value="rol" class="dugme dugme--cizgi">{{ 'Baş adminliği kaldır' if k.rol == 'bas_admin' else 'Baş admin yap' }}</button></form>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+
+<div class="admin-izgara">
+  <section class="kart">
+    <h2>Başvuruları</h2>
+    <ul class="sade-liste">
+      {% for b in basvurular %}<li><a href="{{ url_for('admin_basvuru.detay', basvuru_id=b.id) }}">{{ b.hayvan_adi }}</a> · {{ b.olusturma | tarih }} {{ rozet(b.durum, 'basvuru_durum') }}</li>
+      {% else %}<li class="soluk">Yok.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="kart">
+    <h2>Sahiplendirmeleri</h2>
+    <ul class="sade-liste">
+      {% for s in sahiplendirmeler %}<li><a href="{{ url_for('admin_takip.detay', sahiplendirme_id=s.id) }}">{{ s.hayvan_adi }}</a> · {{ s.baslangic | tarih }} {{ rozet(s.durum, 'sahiplendirme_durum') }}</li>
+      {% else %}<li class="soluk">Yok.</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="kart">
+    <h2>Kayıp ilanları</h2>
+    <ul class="sade-liste">
+      {% for i in ilanlar %}<li><a href="{{ url_for('kayip.detay', ilan_id=i.id) }}" target="_blank">{{ i.baslik }}</a> {{ rozet(i.durum, 'ilan_durum') }}</li>
+      {% else %}<li class="soluk">Yok.</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

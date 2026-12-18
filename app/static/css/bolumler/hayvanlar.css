@@ -1,0 +1,23 @@
+/* hayvanlar.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+/* ===== Çoklu barınak: hayvanın barınağı ===== */
+.barinak-kutu { display: flex; gap: .75rem; align-items: flex-start; background: var(--nane); border-radius: var(--kose-kucuk); padding: .75rem 1rem; margin: .25rem 0 1rem; }
+.barinak-kutu__ikon { font-size: 1.4rem; line-height: 1; }
+.barinak-kutu .kucuk.soluk { display: block; }
+.barinak-sabit { display: flex; flex-direction: column; gap: .2rem; margin: 0; }
+.tehlike-alani { border: 1px solid var(--kirmizi-acik); }
+.tehlike-alani h2 { color: var(--kirmizi); }
+
+/* ===== HTML_HAYVAN_DETAYI ===== */
+/* ---------- 3. HAYVAN / İLAN DETAYI ---------- */
+.zaman-cizgisi { border-left: 2px solid var(--kum); padding-left: 1rem !important; display: flex; flex-direction: column; gap: .9rem; }
+.zaman-cizgisi li { display: flex; flex-direction: column; position: relative; }
+.zaman-cizgisi li::before { content: ""; position: absolute; left: -1.38rem; top: .45rem; width: .6rem; height: .6rem; border-radius: 50%; background: var(--ana); }
+
+/* ===== HTML_SERTIFIKA ===== */
+/* ---------- 6. TAKİP VE SERTİFİKA ---------- */
+.sertifika__metin { color: var(--yazi-soluk); }
+.sertifika__isim { font-family: var(--font-baslik); font-size: 1.9rem; color: var(--ana-koyu); border-bottom: 1px solid var(--kum); padding: 0 2rem .3rem; margin-bottom: .5rem; }
+.sertifika__alt { display: flex; gap: 3rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--kum); }
+.sertifika__alt div { display: flex; flex-direction: column; font-size: .85rem; }
+.sertifika__alt span { color: var(--yazi-soluk); }

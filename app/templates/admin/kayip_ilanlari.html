@@ -1,0 +1,43 @@
+{# Python kodu: app/bolumler/kayip.py  ·  Sayfaya özel stiller: static/css/bolumler/kayip.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/kayip.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, sayfalama with context %}
+{% block baslik %}Kayıp İlanları{% endblock %}
+{% block icerik %}
+<h1>Kayıp ilanları</h1>
+<nav class="sekmeler">
+  {% for kod, ad in secenekler('ilan_durum') %}<a href="?durum={{ kod }}" class="{{ 'aktif' if durum == kod }}">{{ ad }}</a>{% endfor %}
+  <a href="?durum=hepsi" class="{{ 'aktif' if durum == 'hepsi' }}">Tümü</a>
+</nav>
+<div class="ilan-kontrol">
+  {% for i in sayfa.kayitlar %}
+    <article class="kart ilan-kontrol__satir">
+      <a href="{{ url_for('kayip.detay', ilan_id=i.id) }}" target="_blank"><img src="{{ url_for('static', filename=i.kapak) if i.kapak else url_for('static', filename='img/foto-yok.svg') }}" alt=""></a>
+      <div>
+        <p>{{ rozet(i.tip, 'ilan_tip') }} {{ rozet(i.durum, 'ilan_durum') }}</p>
+        <h3><a href="{{ url_for('kayip.detay', ilan_id=i.id) }}" target="_blank">{{ i.baslik }}</a></h3>
+        <p class="kucuk soluk">{{ i.tur | etiket('tur') }} · {{ i.il }}{% if i.ilce %}/{{ i.ilce }}{% endif %} · {{ i.olay_tarihi | tarih }} · İlan veren: {{ i.ad_soyad }}</p>
+        {% if i.aciklama %}<p class="kucuk">{{ i.aciklama | truncate(180) }}</p>{% endif %}
+      </div>
+      <form method="post" action="{{ url_for('admin_kayip.islem', ilan_id=i.id) }}" class="form ilan-kontrol__islem">
+        {{ csrf() }}<input type="hidden" name="geri" value="{{ request.full_path }}">
+        {% if i.durum == 'onay_bekliyor' %}
+          <button name="islem" value="onayla" class="dugme dugme--kucuk">Onayla ve yayınla</button>
+          <input name="neden" placeholder="Ret nedeni (kullanıcıya iletilir)">
+          <button name="islem" value="reddet" class="dugme dugme--kucuk dugme--cizgi">Reddet</button>
+        {% endif %}
+        {% if i.durum in ['reddedildi', 'arsiv'] %}<button name="islem" value="onayla" class="dugme dugme--kucuk">Tekrar yayına al</button>{% endif %}
+        {% if i.durum == 'yayinda' %}
+          <input name="neden" placeholder="Kaldırma nedeni (kullanıcıya iletilir)">
+          <button name="islem" value="reddet" class="dugme dugme--kucuk dugme--cizgi">Yayından kaldır</button>
+        {% endif %}
+        {% if i.durum == 'yayinda' %}<button name="islem" value="arsiv" class="dugme dugme--kucuk dugme--ikincil">Arşive al</button>{% endif %}
+        <button name="islem" value="sil" class="link-dugme kucuk kirmizi">Tamamen sil</button>
+      </form>
+    </article>
+  {% else %}
+    <p class="soluk">Bu durumda ilan yok.</p>
+  {% endfor %}
+</div>
+{{ sayfalama(sayfa) }}
+{% endblock %}

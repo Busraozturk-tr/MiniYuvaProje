@@ -1,0 +1,49 @@
+{# Python kodu: app/bolumler/gonullu.py  ·  Sayfaya özel stiller: static/css/bolumler/gonullu.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/gonullu.css') }}">{% endblock %}
+{% block baslik %}Gönüllü Ol{% endblock %}
+{% block icerik %}
+<section class="sayfa-basi">
+  <div class="kap">
+    <h1>Gönüllü ol</h1>
+    <p class="soluk">Haftada birkaç saatiniz bile barınaktaki dostlarımızın hayatında büyük fark yaratır.</p>
+  </div>
+</section>
+<section class="kap iki-sutun">
+  <div class="metin">
+    <h2>Neler yapabilirsiniz?</h2>
+    <ul>
+      <li><strong>Köpek gezdirme:</strong> günlük yürüyüşler sosyalleşmeyi artırır.</li>
+      <li><strong>Barınak temizliği:</strong> sağlıklı bir ortam için her el değerli.</li>
+      <li><strong>Fotoğraf çekimi:</strong> iyi bir fotoğraf sahiplenilme şansını artırır.</li>
+      <li><strong>Etkinlik ve stant:</strong> sahiplendirme günlerinde destek.</li>
+      <li><strong>Veterinere taşıma:</strong> aracı olan gönüllülerimiz için.</li>
+    </ul>
+    <p class="soluk">Gönüllülerimizin 18 yaşından büyük olması gerekmektedir.</p>
+  </div>
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    {% if not g.kullanici %}<p class="mesaj mesaj--bilgi">Başvuru için <a href="{{ url_for('hesap.giris', sonraki=request.path) }}">giriş yapmalısınız</a>.</p>{% endif %}
+    <fieldset>
+      <legend>Hangi alanlarda yardım etmek istersiniz?</legend>
+      <div class="secim-satiri">
+        {% for kod, ad in secenekler('gonullu_alan') %}
+          <label class="secim-hap"><input type="checkbox" name="alanlar" value="{{ kod }}" {{ 'checked' if kod in form.getlist('alanlar') }}><span>{{ ad }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Hangi günler uygunsunuz?</legend>
+      <div class="secim-satiri">
+        {% for kod, ad in secenekler('gun') %}
+          <label class="secim-hap"><input type="checkbox" name="gunler" value="{{ kod }}" {{ 'checked' if kod in form.getlist('gunler') }}><span>{{ ad }}</span></label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <label>Deneyiminiz <textarea name="deneyim" rows="3">{{ form.deneyim }}</textarea></label>
+    <label>Eklemek istedikleriniz <textarea name="notlar" rows="2">{{ form.notlar }}</textarea></label>
+    <label class="onay"><input type="checkbox" name="kvkk" required> <span><a href="{{ url_for('anasayfa.kvkk') }}" target="_blank">KVKK metnini</a> okudum, bilgilerimin başvurum için işlenmesini kabul ediyorum.</span></label>
+    <button class="dugme">Başvur</button>
+  </form>
+</section>
+{% endblock %}

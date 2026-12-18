@@ -1,0 +1,10 @@
+/* kayip.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+/* ===== HTML_ADMIN_KAYIP_ILANLARI ===== */
+/* ---------- 3. LİSTE VE KONTROL EKRANLARI ---------- */
+.ilan-kontrol__satir { display: grid; grid-template-columns: 140px 1fr 220px; gap: 1.25rem; align-items: start; }
+.ilan-kontrol__satir img { width: 140px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--kose-kucuk); }
+.ilan-kontrol__islem { gap: .5rem; }
+@media (max-width: 800px) {
+  .ilan-kontrol__satir { grid-template-columns: 1fr; }
+}

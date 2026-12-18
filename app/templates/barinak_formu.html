@@ -1,0 +1,30 @@
+{#
+  ======================================================================
+  BARINAK BİLGİLERİ FORMU (alanlar)
+  Barınaklar sayfasında (yeni barınak) ve barınak detayında (düzenleme) kullanılır:
+      {% include "barinak_formu.html" %}
+  Kullanan sayfa "form" adında bir değişken göndermelidir (formdaki eski değerler).
+  Kontrol kodu: app/bolumler/barinaklar.py > barinak_formunu_oku()
+  ======================================================================
+#}
+{% from "_makrolar.html" import il_secimi with context %}
+<label>Barınak adı <input name="ad" required minlength="3" maxlength="120" value="{{ form.ad or '' }}"></label>
+<div class="form__ikili">
+  <label>İl {{ il_secimi('sehir', form.sehir) }}</label>
+  <label>Telefon <input name="telefon" maxlength="20" value="{{ form.telefon or '' }}"></label>
+</div>
+<label>Adres <input name="adres" maxlength="255" value="{{ form.adres or '' }}"></label>
+<label>Barınak e-postası <span class="soluk">(yeni bağış bildirimleri bu adrese de gider)</span>
+  <input type="email" name="email" maxlength="150" value="{{ form.email or '' }}"></label>
+<label>Kısa tanıtım <textarea name="aciklama" rows="3">{{ form.aciklama or '' }}</textarea></label>
+
+<fieldset class="iban-alanlari">
+  <legend>Bağış için banka bilgileri</legend>
+  <label>IBAN <input name="iban" maxlength="40" value="{{ form.iban | iban if form.iban else '' }}"
+                     placeholder="TR00 0000 0000 0000 0000 0000 00" autocomplete="off"></label>
+  <div class="form__ikili">
+    <label>Alıcı adı (hesap sahibi) <input name="iban_alici" maxlength="120" value="{{ form.iban_alici or '' }}"></label>
+    <label>Banka <input name="banka" maxlength="80" value="{{ form.banka or '' }}" placeholder="Örn: Ziraat Bankası"></label>
+  </div>
+  <p class="ipucu">Sitede bu barınak için yapılan kartlı bağışlar bu hesaba aktarılır. Boşluklu ya da boşluksuz yazabilirsiniz.</p>
+</fieldset>

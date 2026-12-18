@@ -1,0 +1,181 @@
+{#
+  ======================================================================
+  ANA ŞABLON: tüm site sayfaları bunu genişletir.
+  Düzen: üstte beyaz çubuk (logo + hesap), altında solda menü, sağda sayfa içeriği.
+  Admin sayfaları ise admin_duzeni.html kullanır (bu klasörde).
+
+  NASIL ÇALIŞIR? (Jinja kalıtımı)
+    Bir sayfa en üstte {% extends "base.html" %} yazar ve aşağıdaki
+    blokları doldurur; doldurduğu yerler bu dosyadaki yerine konur:
+      {% block baslik %}      tarayıcı sekmesindeki başlık
+      {% block icerik %}      sayfanın asıl içeriği (sağdaki alan)
+      {% block ek_stil %}     o bölümün CSS'i (bölüm dosyasının en altındaki CSS)
+      {% block sayfa_sonu %}  sayfanın en altına konan tam ekran öğeler (fotoğraf büyütme kutusu)
+
+  Bu dosyanın bölümleri: 1) üst çubuk  2) sol menü  3) içerik alanı  4) alt bilgi (footer)
+  Stiller: static/css/temel.css (renkler, yazı tipleri), bilesenler.css (menü, kart,
+           buton), sayfalar.css (sayfalara özel düzenler)
+  ======================================================================
+#}
+{% from "_makrolar.html" import flash_mesajlari, ikon with context %}
+{% set ep = request.endpoint or '' %}
+<!DOCTYPE html>
+<html lang="tr" data-tema="{{ 'koyu' if request.cookies.get('tema') == 'koyu' else 'acik' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block baslik %}{{ site_adi }}{% endblock %} | {{ site_adi }}</title>
+  <meta name="description" content="Mini Yuva: barınaktaki kedi ve köpekleri sahiplenin, kayıp hayvan ilanı verin, bağışla destek olun.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/temel.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bilesenler.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sayfalar.css') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo-simge.png') }}">
+  {% block ek_stil %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/gece.css') }}">{# gece modu en son yüklenir #}
+</head>
+<body>
+
+{# Mobilde menüyü açıp kapatan gizli kutucuk (JavaScript yok) #}
+<input type="checkbox" id="menu-ac" class="menu-ac">
+
+{# ---------- ÜST ÇUBUK ---------- #}
+<header class="ust-cubuk">
+  <label for="menu-ac" class="menu-dugme" aria-label="Menüyü aç"><span></span><span></span><span></span></label>
+  <a href="{{ url_for('anasayfa.index') }}" class="logo"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="56" height="46" class="logo__simge"><span class="logo__yazi"><span class="logo__ad">Mini <strong>Yuva</strong></span><small class="logo__slogan">Hayvan Sahiplendirme</small></span></a>
+
+  <div class="ust-cubuk__sag">
+    {# Gece/gündüz modu: JavaScript yok, /tema adresi çerezi değiştirip geri döner #}
+    {% if request.cookies.get('tema') == 'koyu' %}
+      <a href="{{ url_for('anasayfa.tema') }}" class="ust-ikon tema-dugme" title="Gündüz moduna geç" aria-label="Gündüz moduna geç">☀️</a>
+    {% else %}
+      <a href="{{ url_for('anasayfa.tema') }}" class="ust-ikon tema-dugme" title="Gece moduna geç" aria-label="Gece moduna geç">🌙</a>
+    {% endif %}
+    <a href="{{ url_for('kayip.yeni') }}" class="ust-hap ust-hap--kayip" title="Kayıp ilanı ver"><span aria-hidden="true">🚨</span><span class="gizli-mobil">Kayıp ilanı ver</span></a>
+    {% if g.kullanici %}
+      <a href="{{ url_for('mesajlar.gelen_kutusu') }}" class="ust-ikon" title="Mesajlar">{{ ikon('mesaj') }}{% if okunmamis_mesaj %}<span class="sayac">{{ okunmamis_mesaj }}</span>{% endif %}</a>
+      <a href="{{ url_for('panel.bildirimler') }}" class="ust-ikon" title="Bildirimler">{{ ikon('zil') }}{% if okunmamis_bildirim %}<span class="sayac">{{ okunmamis_bildirim }}</span>{% endif %}</a>
+      <details class="acilir">
+        <summary><span class="ust-avatar">{{ g.kullanici.ad_soyad[:1] }}</span><span class="gizli-mobil">{{ g.kullanici.ad_soyad.split(' ')[0] }}</span></summary>
+        <div class="acilir__icerik">
+          <a href="{{ url_for('panel.ozet') }}">Panelim</a>
+          <a href="{{ url_for('panel.profil') }}">Profilim</a>
+          {% if admin_mi() %}<a href="{{ url_for('admin.ozet') }}" class="vurgu">Admin paneli</a>{% endif %}
+          <form method="post" action="{{ url_for('hesap.cikis') }}">{{ csrf() }}<button class="link-dugme">Çıkış yap</button></form>
+        </div>
+      </details>
+    {% else %}
+      <a href="{{ url_for('hesap.giris') }}" class="ust-link">Giriş yap</a>
+      <a href="{{ url_for('hesap.kayit') }}" class="ust-hap ust-hap--uye">Üye ol<span class="gizli-mobil"> →</span></a>
+    {% endif %}
+  </div>
+</header>
+<label for="menu-ac" class="menu-perde" aria-hidden="true"></label>
+
+<div class="duzen">
+  {# ---------- SOL MENÜ ---------- #}
+  <aside class="yan-menu-site" aria-label="Ana menü">
+    <p class="yan-grup">Ana menü</p>
+    <a href="{{ url_for('anasayfa.index') }}" class="menu-link {{ 'aktif' if ep == 'anasayfa.index' }}">{{ ikon('ev') }}Ana sayfa</a>
+    {# Alt sekmeler: fare üzerine gelince açılır (CSS :hover), o bölümdeyken hep açık durur #}
+    {% set hayvan_bolumu = ep.startswith('hayvanlar') or ep.startswith('basvuru') %}
+    <div class="menu-grup {{ 'menu-grup--acik' if hayvan_bolumu }}">
+      <a href="{{ url_for('hayvanlar.liste') }}" class="menu-link {{ 'aktif' if hayvan_bolumu }}">{{ ikon('sahiplen') }}Hayvanları sahiplen<span class="menu-ok" aria-hidden="true"></span></a>
+      {% set secili_tur = request.args.get('tur', '') if hayvan_bolumu else '' %}
+      <div class="menu-alt">
+        {% for kod, ad in secenekler('tur') %}
+          <a href="{{ url_for('hayvanlar.liste', tur=kod) }}" class="{{ 'aktif' if secili_tur == kod }}">{{ ad }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <a href="{{ url_for('kayip.liste') }}" class="menu-link {{ 'aktif' if ep.startswith('kayip') }}">{{ ikon('ara') }}Kayıp ve bulunan</a>
+    {% if g.kullanici %}
+      <a href="{{ url_for('panel.favorilerim') }}" class="menu-link {{ 'aktif' if ep == 'panel.favorilerim' }}">{{ ikon('kalp') }}Favorilerim</a>
+      <a href="{{ url_for('panel.basvurularim') }}" class="menu-link {{ 'aktif' if ep in ('panel.basvurularim', 'panel.sahiplendiklerim') }}">{{ ikon('panel') }}Başvurularım</a>
+    {% endif %}
+
+    <p class="yan-grup">Bilgi ve rehber</p>
+    {% set bakim_bolumu = ep.startswith('bakim') %}
+    <div class="menu-grup {{ 'menu-grup--acik' if bakim_bolumu }}">
+      <a href="{{ url_for('bakim.liste') }}" class="menu-link {{ 'aktif' if bakim_bolumu }}">{{ ikon('kitap') }}Bakım rehberi<span class="menu-ok" aria-hidden="true"></span></a>
+      {% set secili_tur = (request.view_args or {}).get('tur', '') if bakim_bolumu else '' %}
+      <div class="menu-alt">
+        {% for kod, ad in BAKIM_TURLERI %}
+          <a href="{{ url_for('bakim.tur', tur=kod) }}" class="{{ 'aktif' if secili_tur == kod }}">{{ ad }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <a href="{{ url_for('anasayfa.sahiplenme_rehberi') }}" class="menu-link {{ 'aktif' if ep == 'anasayfa.sahiplenme_rehberi' }}">{{ ikon('yildiz') }}Sahiplenme rehberi</a>
+    <a href="{{ url_for('forum.liste') }}" class="menu-link {{ 'aktif' if ep.startswith('forum') }}">{{ ikon('forum') }}Sohbet</a>
+    <a href="{{ url_for('anasayfa.mutlu_sonlar') }}" class="menu-link {{ 'aktif' if ep == 'anasayfa.mutlu_sonlar' }}">{{ ikon('yildiz') }}Mutlu sonlar</a>
+
+    <p class="yan-grup">Destek ol</p>
+    <a href="{{ url_for('bagis.index') }}" class="menu-link {{ 'aktif' if ep.startswith('bagis') }}">{{ ikon('bagis') }}Bağış yap</a>
+    <a href="{{ url_for('gecici_yuva.index') }}" class="menu-link {{ 'aktif' if ep.startswith('gecici') }}">{{ ikon('yuva') }}Geçici yuva ol</a>
+    <a href="{{ url_for('gonullu.index') }}" class="menu-link {{ 'aktif' if ep.startswith('gonullu') }}">{{ ikon('gonullu') }}Gönüllü ol</a>
+
+    {% set bagis_ozet = yan_bagis() %}
+    <a href="{{ url_for('bagis.index') }}" class="menu-not">
+      Bir cana yuva olmak, onun hayatında yepyeni bir başlangıçtır. ♡
+      {% if bagis_ozet and bagis_ozet.hedef %}
+        <span class="menu-not__hedef">Bu ayın bağış hedefi: %{{ bagis_ozet.yuzde }}</span>
+        <span class="cubuk cubuk--ince"><span style="width: {{ bagis_ozet.yuzde }}%"></span></span>
+      {% endif %}
+    </a>
+  </aside>
+
+  {# ---------- SAYFA İÇERİĞİ ---------- #}
+  <div class="sayfa-alani">
+    <main>
+      {{ flash_mesajlari() }}
+      {% block icerik %}{% endblock %}
+    </main>
+
+    <footer class="alt">
+      <div class="alt__ic">
+        <div>
+          <p class="logo logo--alt"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="50" height="41" class="logo__simge"><span class="logo__yazi"><span class="logo__ad">Mini <strong>Yuva</strong></span></span></p>
+          <p class="soluk">Barınaktaki dostlarımızı sıcak yuvalarla buluşturuyor, sahiplendirmenin ilk ayında ailelerin yanında oluyoruz.</p>
+        </div>
+        <div>
+          <h4>Sahiplenme</h4>
+          <a href="{{ url_for('hayvanlar.liste') }}">Yuva arayanlar</a>
+          <a href="{{ url_for('anasayfa.sahiplenme_rehberi') }}">Süreç nasıl işler?</a>
+          <a href="{{ url_for('anasayfa.mutlu_sonlar') }}">Mutlu sonlar</a>
+        </div>
+        <div>
+          <h4>Destek ol</h4>
+          <a href="{{ url_for('bagis.index') }}">Bağış yap</a>
+          <a href="{{ url_for('gecici_yuva.index') }}">Geçici yuva ol</a>
+          <a href="{{ url_for('gonullu.index') }}">Gönüllü ol</a>
+        </div>
+        <div>
+          <h4>Mini Yuva</h4>
+          <a href="{{ url_for('anasayfa.hakkimizda') }}">Hakkımızda</a>
+          <a href="{{ url_for('anasayfa.sss') }}">Sıkça sorulan sorular</a>
+          <a href="{{ url_for('anasayfa.kvkk') }}">KVKK aydınlatma metni</a>
+        </div>
+        {# İletişim: bitirme projesi için örnek bilgiler (gerçek kurum bilgileriyle değiştirilebilir) #}
+        <div class="alt__iletisim">
+          <h4>İletişim</h4>
+          <p>{{ ikon('konum') }}<span>Şehitkamil, Gaziantep</span></p>
+          <p>{{ ikon('telefon') }}<span>0 (232) 000 00 00</span></p>
+          <p>{{ ikon('eposta') }}<span>iletisim@miniyuva.example</span></p>
+          <div class="alt__sosyal" aria-label="Sosyal medya">
+            <span title="Instagram">{{ ikon('instagram') }}</span>
+            <span title="Facebook">{{ ikon('facebook') }}</span>
+            <span title="X">{{ ikon('x') }}</span>
+            <span title="YouTube">{{ ikon('youtube') }}</span>
+          </div>
+        </div>
+      </div>
+      <p class="alt__telif">© {{ bugun.year }} MİNİ YUVA · Her can güvenli ve sevgi dolu bir yuvayı hak eder. ♡</p>
+    </footer>
+  </div>
+</div>
+
+{% block sayfa_sonu %}{% endblock %}{# fotoğraf büyütme kutusu gibi tam ekran öğeler #}
+</body>
+</html>

@@ -1,0 +1,66 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}{{ s.hayvan_adi }} - Takip{% endblock %}
+{% block icerik %}
+<section class="kap">
+  <p class="yol"><a href="{{ url_for('panel.sahiplendiklerim') }}">Sahiplendiklerim</a> / {{ s.hayvan_adi }}</p>
+  <div class="sayfa-baslik-satir">
+    <div>
+      <h1>{{ s.hayvan_adi }} · 1 aylık takip</h1>
+      <p class="soluk">Başlangıç: {{ s.baslangic | tarih }} · {{ rozet(s.durum, 'sahiplendirme_durum') }}</p>
+    </div>
+    {% if s.durum == 'tamamlandi' %}
+      <a href="{{ url_for('takip.sertifika', sahiplendirme_id=s.id) }}" class="dugme">Sertifikayı görüntüle</a>
+    {% endif %}
+  </div>
+
+  {% if s.durum == 'takipte' %}
+    <p class="mesaj mesaj--bilgi">Her haftanın yüklemesi, son tarihten 7 gün önce açılır. En az 1 fotoğraf ve kısa bir form
+      yeterli; veteriner belgesi eklemek isteğe bağlıdır. Yüklediğiniz dosyaları sadece siz ve Mini Yuva ekibi görebilir.</p>
+  {% endif %}
+
+  <div class="haftalar">
+    {% for t in takipler %}
+      <article class="kart hafta {{ 'hafta--gecikti' if t.gecikti }}">
+        <header>
+          <h3>{{ t.hafta }}. hafta</h3>
+          {{ rozet(t.durum, 'takip_durum') }}
+        </header>
+        <p class="soluk">Son tarih: {{ t.son_tarih | tarih }}{% if t.gecikti %} · <strong class="kirmizi">Gecikti</strong>{% endif %}</p>
+
+        {% if t.durum != 'bekliyor' %}
+          <p><strong>Genel durum:</strong> {{ t.genel_durum | etiket('genel_durum') }}</p>
+          {% if dosyalar.get(t.id) %}
+            <div class="takip-fotolar">
+              {% for d in dosyalar[t.id] %}
+                {% if d.tur == 'foto' %}
+                  <a href="{{ url_for('takip.dosya', dosya_id=d.id) }}" target="_blank"><img src="{{ url_for('takip.dosya', dosya_id=d.id) }}" alt="" loading="lazy"></a>
+                {% else %}
+                  <a href="{{ url_for('takip.dosya', dosya_id=d.id) }}" target="_blank" class="belge">📄 {{ d.orijinal_ad }}</a>
+                {% endif %}
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endif %}
+
+        {% if t.durum == 'degerlendirildi' %}
+          <div class="degerlendirme">
+            <p>Değerlendirme: {{ rozet(t.degerlendirme, 'degerlendirme') }}</p>
+            {% if t.admin_notu %}<p class="kucuk">{{ t.admin_notu | satir_sonu }}</p>{% endif %}
+          </div>
+        {% endif %}
+
+        {% if t.acik and s.kullanici_id == g.kullanici.id %}
+          <a href="{{ url_for('takip.yukle', takip_id=t.id) }}" class="dugme dugme--tam">Bu haftayı yükle</a>
+        {% elif t.durum == 'bekliyor' and s.durum == 'takipte' %}
+          <p class="kucuk soluk">Yükleme {{ (t.son_tarih | tarih) }} tarihinden 7 gün önce açılacak.</p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  </div>
+
+  <p class="kucuk soluk">İlk günler için ipuçları: <a href="{{ url_for('bakim.yazi', slug='ilk-hafta-rehberi') }}">Yeni sahiplendim: ilk hafta rehberi</a></p>
+</section>
+{% endblock %}

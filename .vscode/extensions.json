@@ -1,0 +1,9 @@
+{
+  // VS Code bu projeyi açınca bu eklentileri önerir
+  "recommendations": [
+    "ms-python.python",
+    "samuelcolvin.jinjahtml",
+    // .py dosyalarındaki HTML / CSS yazılarını renklendirir
+    "samwillis.python-inline-source"
+  ]
+}

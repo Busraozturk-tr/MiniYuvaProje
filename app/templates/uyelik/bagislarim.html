@@ -1,0 +1,24 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "panel_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import bos_durum, rozet with context %}
+{% block baslik %}Bağışlarım{% endblock %}
+{% block panel_icerik %}
+<h1>Bağışlarım</h1>
+{% if bagislar %}
+  <p>Toplam bağışınız: <strong>{{ toplam | para }}</strong>. Desteğiniz için teşekkürler!</p>
+  <div class="tablo-kap kart">
+    <table class="tablo">
+      <thead><tr><th>Tarih</th><th>Barınak</th><th>Alan</th><th>Tutar</th><th>Durum</th></tr></thead>
+      <tbody>
+        {% for b in bagislar %}
+          <tr><td>{{ b.olusturma | tarih }}</td><td>{{ b.barinak_adi or '-' }}</td><td>{{ b.kategori | etiket('bagis_kategori') }}</td>
+            <td>{{ b.tutar | para }}</td><td>{{ rozet(b.durum, 'bagis_durum') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {{ bos_durum('Henüz bağışınız yok.', url_for('bagis.index'), 'Bağış yap') }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "panel_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import hayvan_karti, bos_durum with context %}
+{% block baslik %}Favorilerim{% endblock %}
+{% block panel_icerik %}
+<h1>Favorilerim</h1>
+{% if hayvanlar %}
+  {% set fav = hayvanlar | map(attribute='id') | list %}
+  <div class="izgara izgara--3">{% for h in hayvanlar %}{{ hayvan_karti(h, fav) }}{% endfor %}</div>
+{% else %}
+  {{ bos_durum('Favori listeniz boş. Hayvan sayfalarındaki ♡ ile ekleyebilirsiniz.', url_for('hayvanlar.liste'), 'Yuva arayanları gör') }}
+{% endif %}
+{% endblock %}

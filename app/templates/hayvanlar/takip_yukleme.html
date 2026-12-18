@@ -1,0 +1,31 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import secim_kutusu with context %}
+{% block baslik %}{{ takip.hafta }}. hafta takibi{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi">
+  <p class="yol"><a href="{{ url_for('takip.ozet', sahiplendirme_id=s.id) }}">{{ s.hayvan_adi }} takibi</a> / {{ takip.hafta }}. hafta</p>
+  <h1>{{ s.hayvan_adi }} · {{ takip.hafta }}. hafta</h1>
+  <p class="soluk">Son tarih: {{ takip.son_tarih | tarih }}</p>
+
+  <form method="post" enctype="multipart/form-data" class="form kart">
+    {{ csrf() }}
+    <label>{{ s.hayvan_adi }} bu hafta genel olarak nasıl? {{ secim_kutusu('genel_durum', 'genel_durum', form.genel_durum, 'Seçin', True) }}</label>
+    <label>Beslenme <span class="soluk">(ne yiyor, iştahı nasıl?)</span>
+      <textarea name="beslenme" rows="3" required>{{ form.beslenme }}</textarea></label>
+    <label>Sağlık <span class="soluk">(veteriner ziyareti, aşı, gözlemleriniz)</span>
+      <textarea name="saglik" rows="3">{{ form.saglik }}</textarea></label>
+    <label>Eklemek istedikleriniz <textarea name="notlar" rows="3">{{ form.notlar }}</textarea></label>
+
+    <label>Fotoğraflar <span class="soluk">(zorunlu, 1-{{ en_fazla_foto }} adet, JPG/PNG)</span>
+      <input type="file" name="fotolar" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    <p class="ipucu">Lütfen bu haftaya ait, hayvanın yüzünün ve yaşadığı alanın göründüğü gerçek fotoğraflar yükleyin.</p>
+
+    <label>Veteriner belgesi <span class="soluk">(isteğe bağlı, en fazla {{ en_fazla_belge }}, PDF veya resim)</span>
+      <input type="file" name="belgeler" accept=".pdf,image/jpeg,image/png" multiple></label>
+
+    <button class="dugme">Gönder</button>
+  </form>
+</section>
+{% endblock %}

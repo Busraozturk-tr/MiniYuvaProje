@@ -1,0 +1,27 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "panel_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import il_secimi with context %}
+{% block baslik %}Profilim{% endblock %}
+{% block panel_icerik %}
+<h1>Profil ve şifre</h1>
+<div class="iki-sutun iki-sutun--esit">
+  <form method="post" class="form kart">
+    {{ csrf() }}<input type="hidden" name="islem" value="bilgi">
+    <h3>Bilgilerim</h3>
+    <label>Ad soyad <input name="ad_soyad" required value="{{ g.kullanici.ad_soyad }}"></label>
+    <label>E-posta <input value="{{ g.kullanici.email }}" disabled></label>
+    <label>Telefon <input name="telefon" value="{{ g.kullanici.telefon or '' }}"></label>
+    <label>Şehir {{ il_secimi('sehir', g.kullanici.sehir) }}</label>
+    <button class="dugme">Kaydet</button>
+  </form>
+  <form method="post" class="form kart">
+    {{ csrf() }}<input type="hidden" name="islem" value="sifre">
+    <h3>Şifre değiştir</h3>
+    <label>Mevcut şifre <input type="password" name="mevcut" required></label>
+    <label>Yeni şifre <input type="password" name="yeni" required minlength="8"></label>
+    <label>Yeni şifre tekrar <input type="password" name="yeni_tekrar" required minlength="8"></label>
+    <button class="dugme">Şifreyi değiştir</button>
+  </form>
+</div>
+{% endblock %}

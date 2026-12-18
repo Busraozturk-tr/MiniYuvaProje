@@ -1,0 +1,36 @@
+/* anasayfa.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+/* ===== HTML_ANA_SAYFA ===== */
+/* ---------- 1. ANA SAYFA VE ORTAK SAYFA DÜZENİ ---------- */
+.kapak__metin { padding: 38px; display: flex; flex-direction: column; justify-content: center; gap: 1.25rem; }
+.kapak__metin h2 { font-size: 29px; color: #563d47; margin: 0; }
+.kapak__turler { display: flex; flex-wrap: wrap; gap: .5rem; }
+.kapak__turler a { background: rgba(255, 255, 255, .7); color: #563d47; padding: .4rem .9rem; border-radius: 30px; font-size: 14px; font-weight: 700; text-decoration: none; transition: background .25s, transform .25s; }
+.kapak__turler a:hover { background: #fff; transform: translateY(-2px); }
+.kapak__turler span { color: var(--ana); margin-left: .2rem; }
+.kapak__gorsel { position: relative; min-height: 300px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; padding: 8px 8px 8px 0; }
+.kapak__foto { position: relative; overflow: hidden; border-radius: 14px; display: block; animation: yakinlas .8s ease both; }
+.kapak__foto--1 { grid-row: span 2; }
+.kapak__foto--2 { animation-delay: .15s; }
+.kapak__foto--3 { animation-delay: .3s; }
+.kapak__foto:only-child { grid-column: span 2; }
+.kapak__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.kapak__foto:hover img { transform: scale(1.06); }
+.kapak__foto span { position: absolute; left: 10px; bottom: 10px; background: rgba(255, 255, 255, .92); color: var(--ana); font-size: 13px; font-weight: 800; padding: .2rem .7rem; border-radius: 30px; }
+.kapak__bos { grid-column: span 2; grid-row: span 2; display: grid; place-items: center; background: linear-gradient(135deg, #f3e3e7, #ecd2da); border-radius: 14px; }
+.kapak__bos span { font-size: 5rem; color: #fff; animation: nabiz 2.4s ease-in-out infinite; }
+@media (max-width: 900px) {
+  .kapak__gorsel { min-height: 220px; padding: 0 8px 8px; }
+  .kapak__metin { padding: 26px; }
+}
+
+/* ===== HTML_SAHIPLENME_REHBERI ===== */
+/* ---------- 1. ANA SAYFA VE ORTAK SAYFA DÜZENİ ---------- */
+.adimlar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 17px; counter-reset: adim; }
+.adimlar li { counter-increment: adim; display: flex; flex-direction: column; gap: .3rem; background: #fff; border: 1px solid var(--kum); border-radius: 14px; padding: 20px; }
+.adimlar li::before { content: "0" counter(adim); color: var(--ana-ara); font-size: 13px; font-weight: 800; letter-spacing: 1px; margin-bottom: .4rem; }
+.adimlar span { color: var(--yazi-soluk); font-size: 15px; }
+.adimlar--dikey { grid-template-columns: 1fr; margin: 1.5rem 0 2rem; }
+@media (max-width: 800px) {
+  .adimlar { grid-template-columns: 1fr 1fr; }
+}

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+  <!-- Fotoğrafı olmayan kayıtlar için yer tutucu -->
+  <rect width="400" height="300" fill="#f9eeef"/>
+  <g fill="none" stroke="#dcbfc5" stroke-width="6" stroke-linejoin="round">
+    <rect x="140" y="105" width="120" height="90" rx="12"/>
+    <circle cx="200" cy="150" r="22"/>
+  </g>
+  <text x="200" y="235" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#b0939a">Fotoğraf yok</text>
+</svg>

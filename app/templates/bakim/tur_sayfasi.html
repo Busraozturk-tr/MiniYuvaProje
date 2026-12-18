@@ -1,0 +1,141 @@
+{# Python kodu: app/bolumler/bakim.py  ·  Sayfaya özel stiller: static/css/bolumler/bakim.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bakim.css') }}">{% endblock %}
+{% from "_makrolar.html" import bos_durum with context %}
+{% from "irk_karti.html" import irk_karti %}
+{% set enerji_ad = {'dusuk': 'Düşük', 'orta': 'Orta', 'yuksek': 'Yüksek'} %}
+{% set enerji_puan = {'dusuk': 1, 'orta': 2, 'yuksek': 3} %}
+{% block baslik %}{{ bilgi.baslik }}{% endblock %}
+{% block icerik %}
+<div class="icerik">
+  <p class="yol"><a href="{{ url_for('anasayfa.index') }}">Ana sayfa</a> / <a href="{{ url_for('bakim.liste') }}">Bakım rehberi</a> / <strong>{{ bilgi.ad }}</strong></p>
+
+  {# ---------- Üst kapak: arka planda tür fotoğrafı ---------- #}
+  <section class="tur-kapak{{ ' tur-kapak--fotolu' if kapak }}"{% if kapak %} style="--kapak-foto: url('{{ url_for('static', filename=kapak) }}')"{% endif %}>
+    <div class="tur-kapak__metin">
+      <p class="ust-baslik">Bakım rehberi</p>
+      <h1>{{ bilgi.baslik }}</h1>
+      <p class="tur-kapak__vurgu">{{ bilgi.kapak_baslik }}</p>
+      <p>{{ bilgi.kapak_metin }}</p>
+      <div class="tur-kapak__dugmeler">
+        <a href="#irklar" class="dugme">{{ bilgi.irklar_basligi }} ↓</a>
+        <a href="{{ url_for('hayvanlar.liste', tur=bilgi.hayvan_tur) }}" class="dugme dugme--ikincil">Sahiplenilecek {{ bilgi.cogul }}</a>
+      </div>
+    </div>
+  </section>
+
+  <nav class="sayfa-ici" aria-label="Bu sayfada">
+    <a href="#temel">Temel bakım</a><a href="#beslenme">Beslenme</a><a href="#belirtiler">Belirtiler</a>
+    <a href="#irklar">{{ bilgi.grup }}lar</a><a href="#farklar">{{ bilgi.farklar_basligi }}</a>{% if yazilar %}<a href="#yazilar">Yazılar</a>{% endif %}
+  </nav>
+
+  <section class="bolum" id="temel">
+    <div class="bolum-baslik"><h2>01. Genel bakım</h2></div>
+    <div class="izgara izgara--3">
+      {% for etiket, baslik, metin in bilgi.temeller %}
+        <div class="kart bilgi-kart" style="animation: yuksel .5s ease {{ loop.index0 * 0.06 }}s both">
+          <p class="kart-numara">{{ '%02d' % loop.index }} / {{ etiket }}</p>
+          <h3>{{ baslik }}</h3>
+          <p>{{ metin }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="bolum" id="beslenme">
+    <div class="bolum-baslik"><h2>02. Beslenme</h2></div>
+    <div class="iki-sutun iki-sutun--esit">
+      <div class="kart">
+        <p class="kart-numara">Dikkat edilecekler</p>
+        <ul class="tik-liste">{% for m in bilgi.beslenme %}<li>{{ m }}</li>{% endfor %}</ul>
+      </div>
+      <div class="kart kart--uyari">
+        <p class="kart-numara">Verilmemesi gerekenler</p>
+        <ul class="carpi-liste">{% for m in bilgi.zararli %}<li>{{ m }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="bolum" id="belirtiler">
+    <div class="bolum-baslik"><h2>03. Belirtiler ve yapılacaklar</h2></div>
+    <div class="kart tablo-kap">
+      <table class="tablo">
+        <thead><tr><th>Belirti</th><th>Olası neden</th><th>Ne yapmalı?</th></tr></thead>
+        <tbody>
+          {% for belirti, olasi, yapilacak in bilgi.belirtiler %}
+            <tr><td><strong>{{ belirti }}</strong></td><td>{{ olasi }}</td><td>{{ yapilacak }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="uyari">
+      <h3>{{ bilgi.acil[0] }}</h3>
+      <p>{{ bilgi.acil[1] }}</p>
+    </div>
+  </section>
+
+  <section class="bolum" id="irklar">
+    <div class="bolum-baslik"><h2>04. {{ bilgi.irklar_basligi }}</h2></div>
+    {% if irklar %}
+      <div class="irk-izgara">
+        {% for i in irklar %}{{ irk_karti(i, loop.index) }}{% endfor %}
+      </div>
+    {% else %}
+      {{ bos_durum('Henüz sayfa eklenmedi.') }}
+    {% endif %}
+  </section>
+
+  {% if irklar %}
+  <section class="bolum" id="farklar">
+    <div class="bolum-baslik"><h2>05. {{ bilgi.farklar_basligi }}</h2></div>
+    <p class="baslik-aciklama">{{ bilgi.farklar_aciklama }}</p>
+    <div class="kart tablo-kap">
+      <table class="tablo karsilastirma">
+        <thead><tr><th>{{ bilgi.grup }}</th><th>{{ bilgi.tuy_etiketi }}</th><th>Enerji</th><th>Ömür</th><th>{{ bilgi.agirlik_etiketi }}</th><th>{{ bilgi.bakim_etiketi }}</th><th>En çok dikkat</th></tr></thead>
+        <tbody>
+          {% for i in irklar %}
+            <tr>
+              <td><a href="{{ url_for('bakim.irk', tur=tur, slug=i.slug) }}" class="karsilastirma__irk">
+                {% if i.foto_yolu %}<img src="{{ url_for('static', filename=i.foto_yolu) }}" alt="" loading="lazy"{% if i.foto_konum is not none %} style="object-position: center {{ i.foto_konum }}%"{% endif %}>{% else %}<span class="foto-yok">{{ i.ad[:1] }}</span>{% endif %}
+                <strong>{{ i.ad }}</strong></a></td>
+              <td>{{ i.tuy or '-' }}</td>
+              <td class="bosluksuz"><span class="enerji enerji--{{ enerji_puan.get(i.enerji, 2) }}"><i></i><i></i><i></i></span> {{ enerji_ad.get(i.enerji, 'Orta') }}</td>
+              <td class="bosluksuz">{{ i.omur or '-' }}</td>
+              <td>{{ i.agirlik or '-' }}</td>
+              <td>{{ i.tuy_bakimi }}</td>
+              <td>{{ i.dikkat }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  {% set bant = (irklar | selectattr('foto_yolu') | list) %}
+  <section class="foto-bant"{% if bant %} style="--bant-foto: url('{{ url_for('static', filename=(bant[1] if bant | length > 1 else bant[0]).foto_yolu) }}')"{% endif %}>
+    <div>
+      <h2>Bir {{ bilgi.tekil }} sahiplenmeye hazır mısın?</h2>
+      <p>Barınaktaki dostlarımız sıcak bir yuva bekliyor.</p>
+    </div>
+    <a href="{{ url_for('hayvanlar.liste', tur=bilgi.hayvan_tur) }}" class="dugme">Yuva arayanları gör</a>
+  </section>
+
+  {% if yazilar %}
+  <section class="bolum" id="yazilar">
+    <div class="bolum-baslik"><h2>06. İlgili yazılar</h2></div>
+    <div class="izgara izgara--3">
+      {% for y in yazilar %}
+        <a href="{{ url_for('bakim.yazi', slug=y.slug) }}" class="kart kart--hover bilgi-kart">
+          <p class="kart-numara">{{ '%02d' % loop.index }} / {{ y.kategori | etiket('bakim_kategori') }}</p>
+          <h3>{{ y.baslik }}</h3>
+          {% if y.ozet %}<p>{{ y.ozet }}</p>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="hatirlatma"><strong>Hatırlatma:</strong> Bu rehber genel bilgi amaçlıdır; tedavi ve bakım planı için veteriner hekime danışın.</div>
+</div>
+{% endblock %}

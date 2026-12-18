@@ -1,0 +1,33 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, sayfalama with context %}
+{% block baslik %}Başvurular{% endblock %}
+{% block icerik %}
+<h1>Sahiplenme başvuruları</h1>
+<nav class="sekmeler">
+  <a href="?durum=aktif" class="{{ 'aktif' if durum == 'aktif' }}">Değerlendirmede</a>
+  {% for kod, ad in secenekler('basvuru_durum') %}<a href="?durum={{ kod }}" class="{{ 'aktif' if durum == kod }}">{{ ad }}</a>{% endfor %}
+  <a href="?durum=hepsi" class="{{ 'aktif' if durum == 'hepsi' }}">Tümü</a>
+</nav>
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th>#</th><th>Tarih</th><th>Hayvan</th><th>Barınak</th><th>Başvuran</th><th>Ev</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+      {% for b in sayfa.kayitlar %}
+        <tr>
+          <td class="soluk">{{ b.id }}</td>
+          <td>{{ b.olusturma | tarih }}</td>
+          <td><strong>{{ b.hayvan_adi }}</strong> <span class="soluk kucuk">{{ b.tur | etiket('tur') }}</span></td>
+          <td class="kucuk">{{ b.barinak_adi or '-' }}</td>
+          <td>{{ b.ad_soyad }}{% if b.engelli %} <span class="rozet rozet--kirmizi">Engelli</span>{% endif %}</td>
+          <td class="kucuk">{{ b.ev_tipi | etiket('ev_tipi') }}</td>
+          <td>{{ rozet(b.durum, 'basvuru_durum') }}</td>
+          <td class="sag"><a href="{{ url_for('admin_basvuru.detay', basvuru_id=b.id) }}" class="dugme dugme--kucuk dugme--ikincil">İncele</a></td>
+        </tr>
+      {% else %}<tr><td colspan="8" class="soluk">Başvuru yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ sayfalama(sayfa) }}
+{% endblock %}

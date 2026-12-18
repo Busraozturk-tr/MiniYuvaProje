@@ -1,0 +1,163 @@
+{#
+  ======================================================================
+  TEKRAR KULLANILAN PARÇALAR (makrolar)
+  Makro = şablonlardaki fonksiyon. Bir kez yazılır, birçok sayfada çağrılır.
+  Kullanım: {% from "_makrolar.html" import hayvan_karti, sayfalama with context %}
+            {{ hayvan_karti(h) }}
+
+  Bu dosyadaki makrolar:
+    flash_mesajlari()   başarı / hata mesajları (Python'daki flash())
+    rozet()             renkli durum etiketi (Yuva arıyor, Onaylandı...)
+    hayvan_karti()      hayvan listesindeki fotoğraflı kart
+    ilan_karti()        kayıp/bulunan ilanı kartı
+    sayfalama()         1 2 3 ... sayfa numaraları
+    secim_kutusu()      sabitler.py'deki seçeneklerden <select> kutusu
+    il_secimi()         81 ilin olduğu <select> kutusu
+    bos_durum()         liste boşken gösterilen mesaj
+    ikon()              sol menüdeki küçük SVG simgeler
+  ======================================================================
+#}
+
+{# Uyarı / başarı mesajları #}
+{% macro flash_mesajlari() %}
+  {% with mesajlar = get_flashed_messages(with_categories=true) %}
+    {% if mesajlar %}
+      <div class="kap mesajlar">
+        {% for tur, mesaj in mesajlar %}
+          <div class="mesaj mesaj--{{ tur if tur in ['basari', 'hata', 'uyari', 'bilgi'] else 'bilgi' }}">{{ mesaj }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+{% endmacro %}
+
+{# Durum rozeti: {{ rozet(h.durum, 'hayvan_durum') }} #}
+{% macro rozet(kod, grup) %}
+  <span class="rozet rozet--{{ kod | rozet }}">{{ kod | etiket(grup) }}</span>
+{% endmacro %}
+
+{# Hayvan kartı (liste, ana sayfa, favoriler) #}
+{% macro hayvan_karti(h, favoriler=None, uzun=False) %}
+  <article class="kart hayvan-karti">
+    <div class="kart__resim">
+      <a href="{{ url_for('hayvanlar.detay', hayvan_id=h.id) }}" tabindex="-1">
+        <img src="{{ url_for('static', filename=h.kapak) if h.kapak else url_for('static', filename='img/foto-yok.svg') }}"
+             alt="{{ h.ad }}" loading="lazy"></a>
+      {% if h.durum != 'musait' %}<span class="kart__etiket">{{ rozet(h.durum, 'hayvan_durum') }}</span>{% endif %}
+      {# Fotoğrafın altındaki küçük bilgi rozetleri #}
+      {% set bekleme = h.barinaga_gelis | gun_farki if h.barinaga_gelis else 0 %}
+      <div class="kart__rozetler">
+        {% if h.asili %}<span class="mini-rozet">💉 Aşıları tam</span>{% endif %}
+        {% if h.kisir %}<span class="mini-rozet">✂ Kısırlaştırılmış</span>{% endif %}
+        {% if h.yas_ay is not none and h.yas_ay < 12 %}<span class="mini-rozet mini-rozet--yavru">🍼 Yavru</span>{% endif %}
+        {% if h.durum == 'musait' and bekleme >= 60 and not uzun %}<span class="mini-rozet mini-rozet--bekliyor">⏳ {{ bekleme }} gündür bekliyor</span>{% endif %}
+      </div>
+      {% if favoriler is not none and g.kullanici %}
+        <form method="post" action="{{ url_for('hayvanlar.favori', hayvan_id=h.id) }}" class="favori-form">
+          {{ csrf() }}<input type="hidden" name="geri" value="{{ request.full_path }}">
+          <button class="favori {{ 'favori--aktif' if h.id in favoriler }}" title="{{ 'Favorilerden çıkar' if h.id in favoriler else 'Favorilere ekle' }}">
+            {{ '♥' if h.id in favoriler else '♡' }}</button>
+        </form>
+      {% endif %}
+    </div>
+    <div class="kart__govde">
+      <h3><a href="{{ url_for('hayvanlar.detay', hayvan_id=h.id) }}">{{ h.ad }}</a></h3>
+      <div class="etiketler">
+        <span>{{ h.tur | etiket('tur') }}</span><span>{{ h.cinsiyet | etiket('cinsiyet') }}</span><span>{{ h.yas_ay | yas }}</span>
+      </div>
+      {# Hayvanın bulunduğu barınak (çoklu barınak) #}
+      {% if h.barinak_adi %}<p class="kart__barinak" title="Bulunduğu barınak">🏠 {{ h.barinak_adi }}</p>{% endif %}
+      {% if uzun %}<p class="kart__not">{{ h.barinaga_gelis | gun_farki }} gündür yuva bekliyor</p>{% endif %}
+    </div>
+  </article>
+{% endmacro %}
+
+{# Kayıp ilanı kartı #}
+{% macro ilan_karti(i) %}
+  <article class="kart ilan-karti">
+    <a href="{{ url_for('kayip.detay', ilan_id=i.id) }}" class="kart__resim">
+      <img src="{{ url_for('static', filename=i.kapak) if i.kapak else url_for('static', filename='img/foto-yok.svg') }}"
+           alt="{{ i.baslik }}" loading="lazy">
+      <span class="kart__etiket">{{ rozet(i.tip, 'ilan_tip') }}</span>
+    </a>
+    <div class="kart__govde">
+      <h3><a href="{{ url_for('kayip.detay', ilan_id=i.id) }}">{{ i.baslik }}</a></h3>
+      <p class="kart__bilgi">{{ i.il }}{% if i.ilce %}, {{ i.ilce }}{% endif %} — {{ i.olay_tarihi | tarih }}</p>
+    </div>
+  </article>
+{% endmacro %}
+
+{# Sayfa numaraları. Filtreleri korur. #}
+{% macro sayfalama(sayfa) %}
+  {% if sayfa.toplam_sayfa > 1 %}
+    {% set args = request.args.to_dict() %}
+    <nav class="sayfalama">
+      {% if sayfa.sayfa > 1 %}
+        {% set _ = args.update(sayfa=sayfa.sayfa - 1) %}
+        <a href="?{{ args | urlencode }}">‹ Önceki</a>
+      {% endif %}
+      <span>{{ sayfa.sayfa }} / {{ sayfa.toplam_sayfa }}</span>
+      {% if sayfa.sayfa < sayfa.toplam_sayfa %}
+        {% set _ = args.update(sayfa=sayfa.sayfa + 1) %}
+        <a href="?{{ args | urlencode }}">Sonraki ›</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endmacro %}
+
+{# Seçim kutusu: {{ secim_kutusu('tur', 'tur', form.tur, 'Tür seçin') }} #}
+{% macro secim_kutusu(ad, grup, secili, bos=None, zorunlu=False) %}
+  <select name="{{ ad }}" id="{{ ad }}" {{ 'required' if zorunlu }}>
+    {% if bos is not none %}<option value="">{{ bos }}</option>{% endif %}
+    {% for kod, etiket in secenekler(grup) %}
+      <option value="{{ kod }}" {{ 'selected' if secili == kod }}>{{ etiket }}</option>
+    {% endfor %}
+  </select>
+{% endmacro %}
+
+{# İl seçimi #}
+{% macro il_secimi(ad, secili, bos='İl seçin', zorunlu=False) %}
+  <select name="{{ ad }}" id="{{ ad }}" {{ 'required' if zorunlu }}>
+    <option value="">{{ bos }}</option>
+    {% for il in ILLER %}<option {{ 'selected' if secili == il }}>{{ il }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+
+{# Boş liste mesajı #}
+{% macro bos_durum(metin, link=None, link_metni=None) %}
+  <div class="bos">
+    <p>{{ metin }}</p>
+    {% if link %}<a href="{{ link }}" class="dugme dugme--ikincil">{{ link_metni }}</a>{% endif %}
+  </div>
+{% endmacro %}
+
+{# Çizgi ikonlar: {{ ikon('ev') }}  — yeni ikon eklemek için aşağıdaki sözlüğe bir SVG yolu ekleyin #}
+{% macro ikon(ad) %}
+  {% set yollar = {
+    'ev': '<path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',
+    'sahiplen': '<path d="M5 20V11a7 7 0 0 1 14 0v9z"/><path d="M12 17s-3-1.8-3-3.8a1.7 1.7 0 0 1 3-1 1.7 1.7 0 0 1 3 1c0 2-3 3.8-3 3.8z"/>',
+    'ara': '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
+    'yildiz': '<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.4l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/>',
+    'bagis': '<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
+    'yuva': '<path d="M3 12 12 5l9 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
+    'gonullu': '<path d="M7 11V6.5a1.5 1.5 0 0 1 3 0V11m0-1V5a1.5 1.5 0 0 1 3 0v5m0 0V6a1.5 1.5 0 0 1 3 0v6m0-2a1.5 1.5 0 0 1 3 0v3a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-2.7L4 14a1.5 1.5 0 0 1 2.4-1.8L7 13"/>',
+    'forum': '<path d="M4 5h12v9H8l-4 4z"/><path d="M16 9h4v9l-3-3h-6v-1"/>',
+    'kitap': '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M8 7h7"/>',
+    'panel': '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+    'mesaj': '<path d="M4 5h16v11H8l-4 4z"/>',
+    'zil': '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+    'kalkan': '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/>',
+    'cikis': '<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>',
+    'giris': '<path d="M9 4H5v16h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H8"/>',
+    'kalp': '<path d="M12 20s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 8a3.9 3.9 0 0 1 7 2.4C19 15.6 12 20 12 20z"/>',
+    'ok': '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>',
+    'konum': '<path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>',
+    'telefon': '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+    'eposta': '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    'instagram': '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/>',
+    'facebook': '<path d="M14 21v-7h3l.5-3.5H14V8.5c0-1 .4-1.6 1.7-1.6H18V3.8A21 21 0 0 0 15.3 3.6C12.8 3.6 11 5 11 7.9v2.6H8V14h3v7"/>',
+    'x': '<path d="M5 4l14 16"/><path d="M19 4 5 20"/>',
+    'youtube': '<rect x="3" y="6" width="18" height="12" rx="3.5"/><path d="m10.5 9.5 4 2.5-4 2.5z"/>',
+  } %}
+  <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{{ yollar.get(ad, '') | safe }}</svg>
+{% endmacro %}

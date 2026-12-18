@@ -1,0 +1,24 @@
+{# Python kodu: app/bolumler/forum.py  ·  Sayfaya özel stiller: static/css/bolumler/forum.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/forum.css') }}">{% endblock %}
+{% block baslik %}Şikayet Et{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi form-sayfasi--dar">
+  <h1>{{ tip | etiket('sikayet_tip') }} şikayeti</h1>
+  <p class="soluk">Şikayetiniz yöneticilere iletilir. Şikayet ettiğiniz kişi kimin şikayet ettiğini göremez.</p>
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    <fieldset>
+      <legend>Neden</legend>
+      {% for n in nedenler %}
+        <label class="onay"><input type="radio" name="neden" value="{{ n }}" required> <span>{{ n }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <label>Açıklama <span class="soluk">(isteğe bağlı)</span><textarea name="aciklama" rows="3" maxlength="200"></textarea></label>
+    <div class="dugme-grubu">
+      <button class="dugme">Şikayeti gönder</button>
+      <a href="{{ geri_adres }}" class="dugme dugme--cizgi">Vazgeç</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

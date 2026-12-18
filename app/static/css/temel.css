@@ -1,0 +1,113 @@
+/* =====================================================================
+   TEMEL.CSS — renkler, yazı tipleri, genel düzen
+   Sitenin renklerini değiştirmek için sadece :root içindeki değişkenleri
+   değiştirmeniz yeterli; tüm sayfalar bu değişkenleri kullanır.
+   ===================================================================== */
+
+:root {
+  /* --- Renk paleti: toz gül + krem (Mini Yuva kurumsal renkleri) --- */
+  --ana:            #98566b;   /* butonlar, linkler, seçili öğeler */
+  --ana-koyu:       #7a4356;   /* üzerine gelinince / koyu alanlar */
+  --ana-ara:        #bd788b;   /* ikincil vurgu, çubuk grafikler */
+  --ana-acik:       #f8e9ed;   /* seçili menü, etiket zeminleri */
+  --pudra:          #fbf1f3;   /* yumuşak bölüm zeminleri */
+  --bej:            #fbf1f3;
+  --kapak:          #f3e3e7;   /* kapak (hero) alanları */
+  --kum:            #eee5e7;   /* kenarlıklar */
+
+  /* Durum renkleri (rozetler ve uyarılar) */
+  --yesil:          #5f8a6c;  --yesil-koyu: #43674f;  --yesil-acik: #e9f2eb;
+  --toz-mavi:       #7f9bb5;  --toz-mavi-acik: #e8eef4;
+  --terracotta:     #d69b65;  --terracotta-acik: #fff5ed;   /* uyarı kutusu */
+  --sari-acik:      #fbf3dc;  --sari-koyu: #85691c;
+  --kirmizi:        #b44a4a;  --kirmizi-acik: #f7e4e2;
+  --mor-acik:       #f0eaf3;  --mor-koyu: #67507f;
+  --nane:           #eef4ef;  --nane-koyu: #43674f;
+  --seftali:        #fbf1ea;  --seftali-koyu: #94613b;
+  --lila:           #f3eef5;  --lila-koyu: #67507f;
+  --krem:           #fbf8f5;  --krem-koyu: #85691c;
+  --gok:            #eef3f7;  --gok-koyu: #4d6a84;
+
+  --zemin:          #fbf8f5;   /* sayfa arka planı (krem) */
+  --kart:           #ffffff;
+  --yazi:           #39343a;
+  --yazi-soluk:     #77717a;
+
+  /* --- Yazı tipleri --- */
+  --font-govde: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-baslik: "Varela Round", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* --- Ölçüler --- */
+  --kose: 15px;
+  --kose-kucuk: 10px;
+  --golge: 0 9px 25px rgba(80, 50, 60, .07);
+  --genislik: 1200px;
+}
+
+/* --- Sıfırlama --- */
+*, *::before, *::after { box-sizing: border-box; }
+body, h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul[class], ol[class] { padding: 0; list-style: none; }
+img { max-width: 100%; display: block; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--ana-ara); outline-offset: 2px; }
+
+/* --- Gövde ve yazı --- */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+body {
+  font-family: var(--font-govde);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--yazi);
+  background: var(--zemin);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+}
+main { flex: 1; }
+
+h1, h2 { font-family: var(--font-baslik); font-weight: 400; line-height: 1.2; letter-spacing: -.01em; color: #393139; }
+/* Varela Round tek kalınlıkta; tarayıcının sahte kalınlaştırması bozuk görünmesin */
+body { font-synthesis-weight: none; }
+h3 { font-weight: 700; line-height: 1.3; color: #453b43; }
+h1 { font-size: clamp(2.1rem, 4vw, 2.9rem); margin-bottom: .5rem; }
+h2 { font-size: clamp(1.4rem, 2.2vw, 1.7rem); margin-bottom: .75rem; }
+h3 { font-size: 1.1rem; margin-bottom: .45rem; }
+h4 { font-size: .95rem; font-weight: 700; margin-bottom: .7rem; }
+
+a { color: var(--ana); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--ana-koyu); }
+
+/* --- Yardımcı sınıflar --- */
+.kap { width: 100%; max-width: var(--genislik); margin: 0 auto; padding: 0 1.25rem; }
+.soluk { color: var(--yazi-soluk); }
+.kucuk { font-size: .875rem; }
+.orta { text-align: center; }
+.sag { text-align: right; }
+.kirmizi { color: var(--kirmizi); }
+.yesil { color: var(--yesil); }
+.ust-baslik { font-size: .8rem; color: var(--ana); font-weight: 800; letter-spacing: 2px; text-transform: uppercase; margin-bottom: .6rem; }
+.satir-arasi { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.satir-ici { display: inline; }
+hr { border: 0; border-top: 1px solid var(--kum); margin: 1.25rem 0; }
+code { background: var(--pudra); padding: .1rem .35rem; border-radius: 4px; font-size: .9em; }
+
+/* --- Izgaralar --- */
+.izgara { display: grid; gap: 1.5rem; }
+.izgara--2 { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.izgara--3 { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.izgara--4 { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.iki-sutun { display: grid; grid-template-columns: 1fr 1.1fr; gap: 2rem; align-items: start; margin-bottom: 2rem; }
+.iki-sutun--esit { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+
+@media (max-width: 800px) {
+  .iki-sutun, .iki-sutun--esit { grid-template-columns: 1fr; }
+}
+
+/* --- Yazdırma: menüleri gizle --- */
+@media print {
+  .ust, .alt, .yazdirma-gizle, .mesajlar { display: none !important; }
+  body { background: #fff; }
+}

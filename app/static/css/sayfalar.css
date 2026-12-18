@@ -1,0 +1,281 @@
+/* ======================================================================
+   MİNİ YUVA - BİRDEN FAZLA SAYFANIN KULLANDIĞI STİLLER
+   Sadece bir bölümün sayfalarında kullanılan stiller o bölümün dosyasının
+   en altındaki CSS kısmındadır (ör. app/bolumler/bakim.py).
+   Burada ise birkaç sayfanın ortak kullandığı düzenler durur (sayfa başlığı,
+   kartlar, ırk kartı, yazı sayfası...). Bölümler numaralıdır; Ctrl+F ile aratın.
+   ====================================================================== */
+
+/* ---------- 1. ANA SAYFA VE ORTAK SAYFA DÜZENİ ---------- */
+.icerik { max-width: 1500px; padding: 38px 5% 0; }
+@media (max-width: 700px) { .icerik { padding: 25px 17px 0; } }
+.yol { font-size: 14px; color: var(--yazi-soluk); margin: 0 0 22px; }
+.yol a { color: var(--yazi-soluk); text-decoration: none; }
+.yol span, .yol strong { color: var(--ana); font-weight: 700; }
+
+.sayfa-baslik { display: flex; justify-content: space-between; align-items: flex-end; gap: 25px; margin-bottom: 30px; animation: yuksel .5s ease both; }
+.baslik-aciklama { color: var(--yazi-soluk); line-height: 1.9; max-width: 690px; margin-top: 10px; }
+.baslik-etiket { background: var(--ana-acik); color: var(--ana); padding: 12px 18px; border-radius: 30px; font-size: 14px; font-weight: 800; white-space: nowrap; }
+@media (max-width: 700px) { .sayfa-baslik { display: block; } .baslik-etiket { display: inline-block; margin-top: 14px; } }
+
+/* Kapak alanı */
+.kapak { display: grid; grid-template-columns: 1.1fr .9fr; background: var(--kapak); border-radius: 19px; overflow: hidden; min-height: 300px; animation: yuksel .6s ease .1s both; }
+.hizli-arama { display: grid; grid-template-columns: 1fr 1fr auto; gap: .5rem; background: #fff; padding: .45rem; border-radius: 16px; max-width: 520px; box-shadow: 0 9px 25px rgba(80, 50, 60, .08); }
+.hizli-arama select { border: 0 !important; box-shadow: none !important; font-weight: 600; cursor: pointer; }
+.hizli-arama .dugme { border-radius: 12px; }
+.hizli-arama .ikon { width: 17px; height: 17px; }
+@media (max-width: 900px) { .kapak { grid-template-columns: 1fr; }   }
+@media (max-width: 560px) { .hizli-arama { grid-template-columns: 1fr; } }
+
+/* Sayılar */
+.sayilar { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 17px; margin-top: 22px; }
+.sayi { background: #fff; border: 1px solid var(--kum); border-radius: 14px; padding: 18px 22px; display: flex; align-items: baseline; gap: .7rem; animation: yuksel .5s ease both; }
+.sayi:nth-child(2) { animation-delay: .1s; } .sayi:nth-child(3) { animation-delay: .2s; }
+.sayi strong { font-family: var(--font-baslik); font-size: 2rem; color: var(--ana); line-height: 1; }
+.sayi span { color: var(--yazi-soluk); font-size: 14px; }
+@media (max-width: 700px) { .sayilar { grid-template-columns: 1fr; } }
+
+/* Bölümler (numaralı başlıklar) */
+.bolum { margin-top: 42px; padding: 0; }
+.bolum--pudra, .bolum--bej { background: var(--pudra); }
+.bolum-baslik { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 19px; }
+.bolum-baslik h2 { font-size: 27px; color: #463b43; margin: 0; }
+.bolum-baslik p { font-size: 14px; color: var(--yazi-soluk); }
+.bolum__baslik { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.kart-numara { color: var(--ana-ara); font-size: 13px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 12px; }
+.bilgi-kart, .hedef-kart { text-decoration: none; color: var(--yazi); display: block; }
+.bilgi-kart h3, .hedef-kart h3 { font-size: 18px; margin-bottom: 8px; }
+.bilgi-kart p:not(.kart-numara) { font-size: 15px; line-height: 1.8; color: var(--yazi-soluk); }
+.bilgi-kart:hover, .hedef-kart:hover { color: var(--yazi); }
+.hedef-kart .cubuk { margin: .7rem 0 .5rem; }
+
+.yatay-kaydir { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: 17px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 4px 12px; align-items: start; }
+.yatay-kaydir > * { scroll-snap-align: start; }
+
+.hatirlatma { margin-top: 38px; padding: 22px 24px; background: #f2e8eb; border-radius: 13px; color: #745b65; font-size: 14px; line-height: 1.9; }
+
+/* Süreç adımları (sahiplenme rehberi sayfası) */
+
+/* Mutlu son */
+.hikaye img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 14px; margin-bottom: 1rem; }
+.hikaye blockquote { font-family: var(--font-baslik); font-size: 1.1rem; color: #563d47; margin-bottom: .5rem; }
+.hikaye figcaption { color: var(--yazi-soluk); font-size: 14px; }
+.hikaye-karti p { font-size: 15px; }
+
+/* ---------- 2. SAYFA BAŞI VE LİSTELER ---------- */
+.sayfa-basi { padding: 38px 0 0; margin-bottom: 28px; animation: yuksel .5s ease both; }
+.sayfa-basi h1 { color: #393139; }
+.sayfa-basi p { max-width: 46rem; }
+.sayfa-baslik-satir { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.liste-duzeni { display: grid; grid-template-columns: 250px 1fr; gap: 2rem; align-items: start; }
+.filtre { position: sticky; top: 88px; gap: .85rem; }
+.temizle { text-align: center; font-size: .87rem; }
+@media (max-width: 860px) { .liste-duzeni { grid-template-columns: 1fr; } .filtre { position: static; } }
+
+.arama { display: flex; gap: .5rem; margin-bottom: 1.25rem; max-width: 480px; }
+
+/* ---------- 3. HAYVAN / İLAN DETAYI ---------- */
+.detay__ust { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; align-items: start; margin-bottom: 2.5rem; }
+.galeri__ana { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--kose); background: var(--pudra); }
+.galeri__kucukler { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: .6rem; margin-top: .75rem; }
+.galeri__kucukler a { border-radius: var(--kose-kucuk); overflow: hidden; border: 2px solid transparent; opacity: .75; }
+.galeri__kucukler a.secili, .galeri__kucukler a:hover { border-color: var(--ana); opacity: 1; }
+.galeri__kucukler img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; }
+.detay__isim { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.ozellikler { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 1.5rem 0; }
+.ozellikler > div { background: #fff; border: 1px solid var(--kum); border-radius: var(--kose-kucuk); padding: .65rem .9rem; }
+.ozellikler dt { font-size: .82rem; color: var(--yazi-soluk); }
+.ozellikler dd { font-weight: 600; }
+.saglik-ozet { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.5rem; }
+.saglik-ozet li { font-size: .85rem; padding: .3rem .8rem; border-radius: 99px; }
+.saglik-ozet .evet { background: var(--ana-acik); color: var(--ana-koyu); }
+.saglik-ozet .evet::before { content: "✓ "; }
+.saglik-ozet .hayir { background: #eceae6; color: var(--yazi-soluk); }
+.basvuru-kutu { display: flex; flex-direction: column; gap: .75rem; padding: 1.25rem; background: var(--pudra); border-radius: var(--kose); }
+.detay__alt { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2.5rem; align-items: start; }
+@media (max-width: 860px) { .detay__ust, .detay__alt { grid-template-columns: 1fr; } }
+
+.metin p, .metin ul { margin-bottom: 1rem; }
+.metin h2 { margin-top: 1.75rem; }
+.metin ul li { margin-bottom: .35rem; }
+
+/* ---------- 4. FORM SAYFALARI ---------- */
+.form-sayfasi { max-width: 760px; padding-top: 2rem; }
+.form-sayfasi--dar { max-width: 480px; padding-top: 3rem; }
+.form-sayfasi > h1 + p { margin-bottom: 1.5rem; }
+
+/* ---------- 5. KULLANICI PANELİ ---------- */
+.panel { padding-top: 2rem; }
+.panel__menu { display: flex; flex-wrap: wrap; gap: .35rem; padding: .5rem; margin-bottom: 1.75rem; border-radius: 18px; }
+.panel__menu a { padding: .5rem .95rem; border-radius: 12px; text-decoration: none; color: var(--yazi); font-size: .93rem; font-weight: 600; }
+.panel__menu a:hover { background: var(--pudra); }
+.panel__menu a.aktif { background: var(--ana); color: #fff; }
+.panel__kim { display: none; }
+.panel__icerik > h1 { margin-bottom: 1.5rem; }
+.panel__icerik > h2 { margin-top: .5rem; }
+.panel__icerik .iki-sutun { margin-top: 1.25rem; }
+
+.takip-ozet { margin-bottom: 1.25rem; }
+.takip-ozet .dugme { margin-right: 1rem; }
+
+/* ---------- 6. TAKİP VE SERTİFİKA ---------- */
+.haftalar { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.25rem; margin: 1.5rem 0; }
+.haftalar > .kart + .kart { margin-top: 0; }
+.hafta { display: flex; flex-direction: column; gap: .6rem; }
+.hafta header { display: flex; justify-content: space-between; align-items: center; }
+.hafta header h3 { margin: 0; }
+.hafta--gecikti { border-color: var(--kirmizi); }
+.takip-fotolar { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+.takip-fotolar img { aspect-ratio: 1; object-fit: cover; border-radius: 6px; }
+.takip-fotolar .belge { grid-column: 1 / -1; font-size: .85rem; }
+.degerlendirme { background: var(--pudra); padding: .75rem; border-radius: var(--kose-kucuk); }
+
+.sertifika { max-width: 760px; margin: 2rem auto; background: #fff; border: 2px solid var(--ana); outline: 8px solid var(--ana-acik); border-radius: 6px; padding: 3.5rem 3rem; text-align: center; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.sertifika h1 { font-size: 2.2rem; margin-bottom: 1.5rem; }
+@media print { .sertifika { margin: 0 auto; box-shadow: none; } }
+
+/* ---------- 7. BAĞIŞ ---------- */
+.bagis-duzeni { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: start; }
+.bagis-duzeni aside .kart + .kart { margin-top: 1.25rem; }
+@media (max-width: 860px) { .bagis-duzeni { grid-template-columns: 1fr; } }
+.form label.secim-karti { cursor: pointer; position: relative; }
+.secim-karti input { position: absolute; opacity: 0; }
+.secim-karti__ic { display: flex; flex-direction: column; gap: .25rem; padding: 1rem; border: 1.5px solid var(--kum); border-radius: var(--kose); height: 100%; font-weight: 400; }
+.secim-karti input:checked + .secim-karti__ic { border-color: var(--ana); background: var(--ana-acik); box-shadow: 0 0 0 3px var(--ana-acik); }
+.tutar-secimi { display: flex; flex-wrap: wrap; gap: .5rem; }
+.form .tutar-secimi label { flex-direction: row; cursor: pointer; }
+.tutar-secimi input { position: absolute; opacity: 0; }
+.tutar-secimi span { padding: .55rem 1.1rem; border: 1.5px solid var(--kum); border-radius: var(--kose-kucuk); font-weight: 600; background: #fff; }
+.tutar-secimi input:checked + span { border-color: var(--terracotta); background: var(--terracotta-acik); color: #8a5038; }
+
+/* ---------- 8. FORUM VE MESAJLAR ---------- */
+.konu-listesi { padding: 0; list-style: none; }
+.konu-listesi li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-top: 1px solid var(--kum); }
+.konu-listesi li:first-child { border-top: 0; }
+.konu-listesi__baslik { font-weight: 600; color: var(--yazi); text-decoration: none; }
+
+.sohbet { display: flex; flex-direction: column; gap: .75rem; max-height: 60vh; overflow-y: auto; margin-bottom: 1.25rem; }
+.balon { max-width: 75%; background: var(--pudra); padding: .7rem 1rem; border-radius: 14px 14px 14px 4px; align-self: flex-start; }
+
+/* ---------- 9. BAKIM REHBERİ VE BİLGİ SAYFALARI ---------- */
+.yazi-karti { text-decoration: none; color: var(--yazi); display: flex; flex-direction: column; gap: .5rem; align-items: flex-start; }
+.yazi-karti:hover { border-color: var(--ana); }
+.yazi-karti h3 { margin: .3rem 0 0; }
+.okuma { max-width: 760px; padding-top: 1rem; }
+.okuma > h1 { margin-top: 1.5rem; }
+.okuma__ozet { font-size: 1.15rem; color: var(--yazi-soluk); margin-bottom: 1.5rem !important; }
+.okuma aside { margin-top: 2rem; }
+.sss { display: flex; flex-direction: column; gap: .6rem; margin-top: 1.5rem; }
+.sss details { background: #fff; border: 1px solid var(--kum); border-radius: var(--kose); padding: 1rem 1.25rem; }
+.sss summary { cursor: pointer; font-weight: 600; }
+.sss details p { margin-top: .75rem; color: var(--yazi-soluk); }
+
+/* ---------- 10. HATA SAYFASI ---------- */
+.hata-sayfasi { text-align: center; padding: 5rem 1.25rem; }
+.hata-sayfasi__kod { font-family: var(--font-baslik); font-size: 5rem; color: var(--ana); line-height: 1; margin-bottom: 1rem; }
+.hata-sayfasi h1 { margin-bottom: 2rem; font-size: 1.5rem; }
+
+/* ---------- 11. BAKIM REHBERİ ---------- */
+.rehber-sekmeler { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 26px; }
+.rehber-sekmeler a { padding: .55rem 1.1rem; border-radius: 30px; background: #fff; border: 1px solid var(--kum); color: #655d65; font-size: 14px; font-weight: 700; text-decoration: none; transition: background .25s, color .25s; }
+.rehber-sekmeler a:hover, .rehber-sekmeler a.aktif { background: var(--ana-acik); border-color: var(--ana-acik); color: var(--ana); }
+
+.yazi-icerik { counter-reset: bolum; }
+.yazi-icerik h2 { counter-increment: bolum; font-size: 25px; color: #463b43; margin: 38px 0 16px; }
+.yazi-icerik h2::before { content: "0" counter(bolum) ". "; }
+.yazi-icerik > p { color: #716b72; line-height: 1.95; margin-bottom: 12px; }
+.yazi-icerik ul { background: #fff; border: 1px solid var(--kum); border-radius: 15px; padding: 22px 22px 22px 44px; color: #716b72; line-height: 2.1; margin-bottom: 17px; }
+.uyari { background: var(--terracotta-acik); border-left: 4px solid var(--terracotta); padding: 20px 24px; border-radius: 10px; margin-top: 26px; }
+.uyari h3 { color: #94613b; font-size: 17px; margin-bottom: 6px; }
+.uyari p { color: #806c5c; font-size: 14px; line-height: 1.9; margin: 0; }
+.yazi-duzeni { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 30px; align-items: start; }
+.yazi-yan { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 17px; }
+.yazi-yan .kart + .kart { margin-top: 0; }
+@media (max-width: 1000px) { .yazi-duzeni { grid-template-columns: 1fr; } .yazi-yan { position: static; } }
+
+.hata-sayfasi { text-align: center; padding: 5rem 1.25rem; }
+.hata-sayfasi__kod { font-family: var(--font-baslik); font-size: 5rem; color: var(--ana-ara); line-height: 1; margin-bottom: 1rem; }
+.hata-sayfasi h1 { margin-bottom: 2rem; font-size: 1.5rem; }
+
+/* ---------- 12. TÜR VE IRK SAYFALARI ---------- */
+.foto-yok { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: linear-gradient(135deg, var(--pudra), var(--kapak)); color: var(--ana-ara); font-family: var(--font-baslik); font-size: 44px; }
+
+.tur-kart__govde { display: flex; flex-direction: column; gap: 6px; padding: 18px 20px 20px; }
+.tur-kart__govde strong { font-family: var(--font-baslik); font-size: 23px; color: #463b43; }
+.tur-kart__govde > span:not(.kart-numara) { color: var(--yazi-soluk); font-size: 14px; line-height: 1.7; }
+.tur-kart__govde .tur-kart__ok { color: var(--ana); font-weight: 800; margin-top: 4px; }
+
+.irk-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.irk-kart { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-decoration: none; color: inherit; }
+.kart + .irk-kart, .irk-izgara > .kart + .kart { margin-top: 0; }
+.irk-kart__foto { display: block; aspect-ratio: 3 / 2; overflow: hidden; background: var(--pudra); }
+.irk-kart__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.irk-kart:hover .irk-kart__foto img { transform: scale(1.06); }
+.irk-kart__govde { display: flex; flex-direction: column; gap: 5px; padding: 16px 18px 18px; }
+.irk-kart__govde strong { font-size: 18px; color: #463b43; }
+.irk-kart__govde > span:last-child { color: var(--yazi-soluk); font-size: 13.5px; line-height: 1.65; }
+
+.tur-giris { background: var(--kapak); border-radius: 17px; padding: 30px 34px; margin-bottom: 10px; animation: yuksel .5s ease both; }
+.tur-giris h2 { font-size: 26px; color: #563d47; margin: 0 0 8px; }
+.tur-giris p { color: #77666e; line-height: 1.9; margin: 0; max-width: 760px; }
+.kart--uyari { background: var(--terracotta-acik); border-color: #f1dcc8; }
+.kart--uyari .kart-numara { color: #94613b; }
+
+/* ---------- 13. IRK SAYFASI: ÜSTTE FOTOĞRAF ---------- */
+.irk-ust__foto { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 15px; overflow: hidden; background: var(--pudra); cursor: zoom-in; }
+div.irk-ust__foto { cursor: default; }
+.irk-ust__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; animation: yakinlas .7s ease backwards; }
+.irk-ust__foto:hover img { transform: scale(1.04); }
+.irk-ust__buyut { position: absolute; right: 12px; bottom: 12px; background: rgba(255, 255, 255, .92); color: var(--ana); font-size: 13px; font-weight: 800; padding: 7px 13px; border-radius: 30px; opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+.irk-ust__foto:hover .irk-ust__buyut, .irk-ust__foto:focus .irk-ust__buyut { opacity: 1; transform: none; }
+.enerji { display: inline-flex; gap: 3px; vertical-align: middle; margin-right: 4px; }
+.enerji i { width: 14px; height: 6px; border-radius: 3px; background: var(--kum); }
+.enerji--1 i:nth-child(-n+1), .enerji--2 i:nth-child(-n+2), .enerji--3 i { background: var(--ana-ara); }
+
+.irk-mini-liste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
+.irk-mini-liste a { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 10px; color: #5d555c; font-size: 14px; font-weight: 600; text-decoration: none; transition: background .25s, color .25s; }
+.irk-mini-liste a:hover { background: var(--ana-acik); color: var(--ana); }
+.irk-mini-liste img, .irk-mini-liste .foto-yok { width: 40px; height: 40px; border-radius: 9px; object-fit: cover; flex-shrink: 0; font-size: 17px; }
+
+/* ---------- 14. FOTOĞRAF BÜYÜTME KUTUSU (CSS :target ile, JavaScript yok) ---------- */
+
+.iki-sutun > .kart + .kart { margin-top: 0; }
+.irk-ust__foto img, .irk-kart__foto img { object-position: center 30%; }
+
+/* ---------- 15. TÜR SAYFASI ÜST KAPAĞI (arka planda fotoğraf) ---------- */
+.tur-kapak__metin { position: relative; padding: 40px 44px; max-width: 600px; }
+.tur-kapak__metin h1 { font-size: 42px; margin: 4px 0 12px; }
+.tur-kapak__vurgu { font-family: var(--font-baslik); font-size: 21px; color: var(--ana-koyu); margin-bottom: 8px; }
+.tur-kapak__metin > p:not(.ust-baslik):not(.tur-kapak__vurgu) { color: #6d6168; line-height: 1.9; }
+@media (max-width: 800px) {
+  .tur-kapak__metin { padding: 24px; } .tur-kapak__metin h1 { font-size: 32px; }
+}
+html { scroll-behavior: smooth; scroll-padding-top: 140px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* ---------- 16. IRKLARIN FARKLARI TABLOSU ---------- */
+.karsilastirma__irk { display: flex; align-items: center; gap: 10px; color: #463b43; text-decoration: none; min-width: 170px; }
+.karsilastirma__irk:hover strong { color: var(--ana); }
+.karsilastirma__irk img, .karsilastirma__irk .foto-yok { width: 46px; height: 46px; border-radius: 10px; object-fit: cover; flex-shrink: 0; font-size: 18px; }
+
+/* ---------- 17. FOTOĞRAFLI BANT ("Sahiplenmeye hazır mısın?") ---------- */
+.foto-bant { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin: 40px 0; padding: 46px 44px; border-radius: 21px; overflow: hidden; background: var(--ana-koyu); color: #fff; }
+.foto-bant[style] { background: var(--bant-foto) center 40% / cover no-repeat; }
+.foto-bant::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(90, 45, 62, .88), rgba(122, 67, 86, .55)); }
+.foto-bant > * { position: relative; }
+.foto-bant h2 { color: #fff; font-size: 27px; margin: 0 0 6px; }
+.foto-bant p { color: #f6e6ea; margin: 0; }
+.foto-bant .dugme { background: #fff; color: var(--ana); }
+
+/* ---------- 18. IRK SAYFASI BİLGİ KUTULARI ---------- */
+.foto-kaynak { font-size: 11.5px; color: #a6979e; margin: 8px 4px 0; }
+.irk-ust__foto { grid-area: foto; }  .irk-ust__kaynak { grid-area: kaynak; margin: 0 6px; }
+
+/* Bakım rehberi fotoğrafları: kırpılmadan, ortalanmış ve tamamı görünür.
+   Kalan boşluğu aynı fotoğrafın bulanık hali doldurur (--foto şablonda verilir). */
+.tur-kart__foto, .irk-kart__foto, .irk-ust__foto { position: relative; isolation: isolate; }
+.tur-kart__foto::before, .irk-kart__foto::before, .irk-ust__foto::before {
+  content: ""; position: absolute; inset: -24px; z-index: -1;
+  background: var(--foto, none) center / cover no-repeat; filter: blur(18px) saturate(1.1); opacity: .75;
+}
+.tur-kart__foto img, .irk-kart__foto img, .irk-ust__foto img { position: relative; object-fit: contain !important; object-position: center !important; }

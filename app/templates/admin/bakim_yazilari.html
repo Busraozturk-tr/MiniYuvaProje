@@ -1,0 +1,30 @@
+{# Python kodu: app/bolumler/bakim.py  ·  Sayfaya özel stiller: static/css/bolumler/bakim.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bakim.css') }}">{% endblock %}
+{% block baslik %}Bakım Rehberi{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+  <h1>Bakım rehberi yazıları</h1>
+  <a href="{{ url_for('admin_bakim.form') }}" class="dugme">+ Yeni yazı</a>
+</div>
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th>Başlık</th><th>Kategori</th><th>Durum</th><th>Güncelleme</th><th></th></tr></thead>
+    <tbody>
+      {% for y in yazilar %}
+        <tr>
+          <td><strong>{{ y.baslik }}</strong></td>
+          <td>{{ y.kategori | etiket('bakim_kategori') }}</td>
+          <td>{% if y.yayinda %}<span class="rozet rozet--yesil">Yayında</span>{% else %}<span class="rozet rozet--gri">Taslak</span>{% endif %}</td>
+          <td class="kucuk">{{ (y.guncelleme or y.olusturma) | tarih }}</td>
+          <td class="sag dugme-grubu">
+            {% if y.yayinda %}<a href="{{ url_for('bakim.yazi', slug=y.slug) }}" target="_blank" class="kucuk">Gör ↗</a>{% endif %}
+            <a href="{{ url_for('admin_bakim.form', yazi_id=y.id) }}" class="dugme dugme--kucuk dugme--ikincil">Düzenle</a>
+            <form method="post" action="{{ url_for('admin_bakim.sil', yazi_id=y.id) }}">{{ csrf() }}<button class="link-dugme kucuk kirmizi">Sil</button></form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="5" class="soluk">Yazı yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

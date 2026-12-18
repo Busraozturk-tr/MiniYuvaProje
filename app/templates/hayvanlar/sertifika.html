@@ -1,0 +1,28 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% block baslik %}Sahiplendirme Sertifikası{% endblock %}
+{% block icerik %}
+<section class="kap">
+  <p class="yazdirma-gizle ipucu">PDF olarak kaydetmek için tarayıcınızda <strong>Ctrl + P</strong> tuşlarına basıp
+    hedef olarak "PDF olarak kaydet"i seçin.</p>
+  <div class="sertifika">
+    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="64" height="64">
+    <p class="ust-baslik">{{ site_adi }}</p>
+    <h1>Sahiplendirme Sertifikası</h1>
+    <p class="sertifika__metin">Bu belge,</p>
+    <p class="sertifika__isim">{{ s.ad_soyad }}</p>
+    <p class="sertifika__metin">tarafından sahiplenilen</p>
+    <p class="sertifika__isim">{{ s.hayvan_adi }}</p>
+    <p class="sertifika__metin">{{ s.tur | etiket('tur') }}{% if s.cins %}, {{ s.cins }}{% endif %} ·
+      {{ s.cinsiyet | etiket('cinsiyet') }}</p>
+    <p class="sertifika__metin">için 1 aylık takip sürecinin başarıyla tamamlandığını belgeler.</p>
+    <div class="sertifika__alt">
+      <div><span>Sahiplenme tarihi</span><strong>{{ s.baslangic | tarih }}</strong></div>
+      <div><span>Takip tamamlanma</span><strong>{{ s.tamamlanma | tarih }}</strong></div>
+      {% if s.barinak_adi %}<div><span>Barınak</span><strong>{{ s.barinak_adi }}</strong></div>{% endif %}
+      <div><span>Belge no</span><strong>MY-{{ '%05d' % s.id }}</strong></div>
+    </div>
+  </div>
+</section>
+{% endblock %}

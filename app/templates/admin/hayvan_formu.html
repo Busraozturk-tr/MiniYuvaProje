@@ -1,0 +1,168 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, secim_kutusu with context %}
+{% block baslik %}{{ hayvan.ad if hayvan else 'Yeni hayvan' }}{% endblock %}
+{% block icerik %}
+<p class="yol"><a href="{{ url_for('admin_hayvan.liste') }}">Hayvanlar</a> / {{ hayvan.ad if hayvan else 'Yeni' }}</p>
+<div class="satir-arasi">
+  <h1>{{ hayvan.ad if hayvan else 'Yeni hayvan ekle' }}</h1>
+  {% if hayvan %}<a href="{{ url_for('hayvanlar.detay', hayvan_id=hayvan.id) }}" target="_blank" class="ok-link">Sitede gör ↗</a>{% endif %}
+</div>
+
+{# Yaş alanı: veritabanında ay olarak tutulur, formda yıl + ay olarak girilir #}
+{% set yas_yil = form.yas_yil if form.yas_yil is defined and form.yas_yil != None else ((form.yas_ay or 0) // 12) %}
+{% set yas_ayi = form.yas_ayi if form.yas_ayi is defined and form.yas_ayi != None else ((form.yas_ay or 0) % 12) %}
+
+<form method="post" enctype="multipart/form-data" class="form kart"
+      action="{{ url_for('admin_hayvan.duzenle', hayvan_id=hayvan.id) if hayvan else url_for('admin_hayvan.yeni') }}">
+  {{ csrf() }}
+  {# --- Barınak: baş admin seçer; barınak admini için sabittir, formdan değiştirilemez --- #}
+  <fieldset>
+    <legend>Barınak</legend>
+    {% if bas_admin_mi() %}
+      <label>Hayvanın bulunduğu barınak
+        <select name="barinak_id" required>
+          <option value="">Seçin</option>
+          {% for b in barinaklar %}
+            <option value="{{ b.id }}" {{ 'selected' if (form.barinak_id | string) == (b.id | string) }}>{{ b.ad }}{% if b.durum != 'aktif' %} ({{ b.durum | etiket('barinak_durum') }}){% endif %}</option>
+          {% endfor %}
+        </select></label>
+    {% else %}
+      <p class="barinak-sabit"><strong>{{ benim }}</strong>
+        <span class="ipucu">Hayvan otomatik olarak kendi barınağınıza kaydedilir; barınak değiştirilemez.</span></p>
+    {% endif %}
+  </fieldset>
+  <fieldset>
+    <legend>Temel bilgiler</legend>
+    <div class="form__uclu">
+      <label>Ad <input name="ad" required value="{{ form.ad or '' }}"></label>
+      <label>Tür {{ secim_kutusu('tur', 'tur', form.tur, 'Seçin', True) }}</label>
+      <label>Cins <input name="cins" value="{{ form.cins or '' }}"></label>
+      <label>Cinsiyet {{ secim_kutusu('cinsiyet', 'cinsiyet', form.cinsiyet, 'Seçin', True) }}</label>
+      <label>Yaş (yıl) <input type="number" name="yas_yil" min="0" max="30" value="{{ yas_yil }}"></label>
+      <label>+ Ay <input type="number" name="yas_ayi" min="0" max="11" value="{{ yas_ayi }}"></label>
+      <label>Boyut {{ secim_kutusu('boyut', 'boyut', form.boyut, '-') }}</label>
+      <label>Renk <input name="renk" value="{{ form.renk or '' }}"></label>
+      <label>Barınağa geliş <input type="date" name="barinaga_gelis" required value="{{ form.barinaga_gelis or bugun_metin }}"></label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Karakter</legend>
+    <div class="form__uclu">
+      <label>Enerji seviyesi {{ secim_kutusu('enerji', 'seviye', form.enerji, '-') }}</label>
+      <label>Çocuklarla uyum {{ secim_kutusu('cocuk_uyumu', 'uyum', form.cocuk_uyumu, '-') }}</label>
+      <label>Diğer hayvanlarla uyum {{ secim_kutusu('hayvan_uyumu', 'uyum', form.hayvan_uyumu, '-') }}</label>
+    </div>
+    <label>Açıklama <span class="soluk">(sitede "hakkında" bölümünde görünür)</span><textarea name="aciklama" rows="5">{{ form.aciklama or '' }}</textarea></label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Sağlık</legend>
+    <div class="secim-satiri">
+      <label class="secim-hap"><input type="checkbox" name="asili" {{ 'checked' if form.asili }}><span>Aşıları tam</span></label>
+      <label class="secim-hap"><input type="checkbox" name="kisir" {{ 'checked' if form.kisir }}><span>Kısırlaştırıldı</span></label>
+      <label class="secim-hap"><input type="checkbox" name="cip" {{ 'checked' if form.cip }}><span>Çipli</span></label>
+    </div>
+    <label>Sağlık notu <textarea name="saglik_notu" rows="2">{{ form.saglik_notu or '' }}</textarea></label>
+  </fieldset>
+
+  <div class="form__ikili">
+    <label>Durum {{ secim_kutusu('durum', 'hayvan_durum', form.durum or 'musait', None, True) }}</label>
+    {% if not hayvan %}
+      <label>Fotoğraflar <span class="soluk">(en az 1, birden fazla seçebilirsiniz. İlk fotoğraf kapak olur.)</span>
+        <input type="file" name="fotolar" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    {% endif %}
+  </div>
+  <button class="dugme">{{ 'Kaydet' if hayvan else 'Hayvanı ekle' }}</button>
+</form>
+
+{% if hayvan %}
+  {# ---------------- FOTOĞRAFLAR ---------------- #}
+  <section class="kart" id="fotograflar">
+    <h2>Fotoğraflar</h2>
+    <div class="foto-yonetim">
+      {% for f in fotolar %}
+        <figure class="{{ 'kapak' if f.kapak }}">
+          <img src="{{ url_for('static', filename=f.kucuk) }}" alt="">
+          {% if f.kapak %}<span class="rozet rozet--yesil">Kapak</span>{% endif %}
+          <form method="post" action="{{ url_for('admin_hayvan.foto_islem', foto_id=f.id) }}" class="foto-yonetim__dugmeler">
+            {{ csrf() }}
+            <button name="islem" value="geri" title="Öne al">←</button>
+            {% if not f.kapak %}<button name="islem" value="kapak">Kapak yap</button>{% endif %}
+            <button name="islem" value="ileri" title="Geri al">→</button>
+            <button name="islem" value="sil" class="kirmizi" title="Sil">Sil</button>
+          </form>
+        </figure>
+      {% endfor %}
+    </div>
+    <form method="post" enctype="multipart/form-data" action="{{ url_for('admin_hayvan.foto_yukle', hayvan_id=hayvan.id) }}" class="filtre-satiri">
+      {{ csrf() }}
+      <input type="file" name="fotolar" accept="image/jpeg,image/png,image/webp" multiple required>
+      <button class="dugme dugme--ikincil">Fotoğraf ekle</button>
+    </form>
+  </section>
+
+  {# ---------------- SAĞLIK KAYITLARI ---------------- #}
+  <section class="kart" id="saglik">
+    <h2>Sağlık kayıtları</h2>
+    <div class="tablo-kap">
+      <table class="tablo">
+        <thead><tr><th>Tarih</th><th>Tür</th><th>Başlık</th><th>Veteriner</th><th>Sonraki</th><th></th></tr></thead>
+        <tbody>
+          {% for s in saglik %}
+            <tr>
+              <td>{{ s.tarih | tarih }}</td><td>{{ s.tur | etiket('saglik_tur') }}</td>
+              <td>{{ s.baslik }}{% if s.notlar %}<div class="kucuk soluk">{{ s.notlar }}</div>{% endif %}</td>
+              <td>{{ s.veteriner or '-' }}</td>
+              <td>{{ s.sonraki_tarih | tarih if s.sonraki_tarih else '-' }}</td>
+              <td class="sag"><form method="post" action="{{ url_for('admin_hayvan.saglik_sil', kayit_id=s.id) }}">{{ csrf() }}<button class="link-dugme kirmizi kucuk">Sil</button></form></td>
+            </tr>
+          {% else %}<tr><td colspan="6" class="soluk">Kayıt yok.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <form method="post" action="{{ url_for('admin_hayvan.saglik_ekle', hayvan_id=hayvan.id) }}" class="form">
+      {{ csrf() }}
+      <h3>Yeni kayıt</h3>
+      <div class="form__uclu">
+        <label>Tür {{ secim_kutusu('tur', 'saglik_tur', None, 'Seçin', True) }}</label>
+        <label>Başlık <input name="baslik" required placeholder="Örn: Kuduz aşısı"></label>
+        <label>Tarih <input type="date" name="tarih" required value="{{ bugun_metin }}"></label>
+        <label>Sonraki tarih <span class="soluk">(hatırlatma)</span><input type="date" name="sonraki_tarih"></label>
+        <label>Veteriner <input name="veteriner"></label>
+        <label>Not <input name="notlar"></label>
+      </div>
+      <button class="dugme dugme--ikincil">Kaydı ekle</button>
+    </form>
+  </section>
+
+  {# ---------------- BAŞVURULAR ---------------- #}
+  <section class="kart">
+    <h2>Bu hayvana yapılan başvurular</h2>
+    <ul class="sade-liste">
+      {% for b in basvurular %}
+        <li><a href="{{ url_for('admin_basvuru.detay', basvuru_id=b.id) }}">{{ b.ad_soyad }}</a> · {{ b.olusturma | tarih }} {{ rozet(b.durum, 'basvuru_durum') }}</li>
+      {% else %}<li class="soluk">Başvuru yok.</li>{% endfor %}
+    </ul>
+  </section>
+
+  {# ---------------- SİLME ---------------- #}
+  <section class="kart tehlike-alani" id="sil">
+    <h2>Hayvanı sil</h2>
+    {% if sahiplendirme_var %}
+      <p class="soluk">Bu hayvanın sahiplendirme/takip geçmişi olduğu için silinemez. Listeden kaldırmak için
+        durumunu <strong>Yayında değil</strong> yapın.</p>
+    {% else %}
+      <p class="soluk">Hayvan, fotoğrafları, sağlık kayıtları ve başvuruları kalıcı olarak silinir. Bu işlem geri alınamaz
+        ve işlem geçmişine kaydedilir.</p>
+      <form method="post" action="{{ url_for('admin_hayvan.sil', hayvan_id=hayvan.id) }}" class="filtre-satiri">
+        {{ csrf() }}
+        <label class="onay"><input type="checkbox" name="onay" value="evet" required> <span>{{ hayvan.ad }} adlı hayvanı silmek istiyorum</span></label>
+        <button class="dugme dugme--tehlike">Kalıcı olarak sil</button>
+      </form>
+    {% endif %}
+  </section>
+{% endif %}
+{% endblock %}

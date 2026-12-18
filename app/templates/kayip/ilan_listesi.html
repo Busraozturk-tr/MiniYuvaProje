@@ -1,0 +1,38 @@
+{# Python kodu: app/bolumler/kayip.py  ·  Sayfaya özel stiller: static/css/bolumler/kayip.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/kayip.css') }}">{% endblock %}
+{% from "_makrolar.html" import ilan_karti, sayfalama, secim_kutusu, il_secimi, bos_durum with context %}
+{% block baslik %}Kayıp İlanları{% endblock %}
+{% block icerik %}
+<section class="sayfa-basi">
+  <div class="kap sayfa-baslik-satir">
+    <div>
+      <h1>{{ 'Ailesine kavuşanlar' if secim.kavusanlar else 'Kayıp ve bulunan dostlar' }}</h1>
+      <p class="soluk">Kaybolan ya da sokakta bulduğunuz bir hayvan için ücretsiz ilan verin.</p>
+    </div>
+    <a href="{{ url_for('kayip.yeni') }}" class="dugme">İlan ver</a>
+  </div>
+</section>
+
+<section class="kap liste-duzeni">
+  <aside>
+    <form method="get" class="form filtre kart">
+      <label>Kelime <input name="kelime" value="{{ secim.kelime }}" placeholder="renk, semt..."></label>
+      <label>İlan türü {{ secim_kutusu('tip', 'ilan_tip', secim.tip, 'Tümü') }}</label>
+      <label>Hayvan türü {{ secim_kutusu('tur', 'tur', secim.tur, 'Tümü') }}</label>
+      <label>İl {{ il_secimi('il', secim.il, 'Tüm iller') }}</label>
+      <label class="onay"><input type="checkbox" name="kavusanlar" value="1" {{ 'checked' if secim.kavusanlar }}> <span>Kavuşanları göster</span></label>
+      <button class="dugme dugme--tam">Filtrele</button>
+      <a href="{{ url_for('kayip.liste') }}" class="temizle">Filtreleri temizle</a>
+    </form>
+  </aside>
+  <div>
+    {% if sayfa.kayitlar %}
+      <div class="izgara izgara--3">{% for i in sayfa.kayitlar %}{{ ilan_karti(i) }}{% endfor %}</div>
+      {{ sayfalama(sayfa) }}
+    {% else %}
+      {{ bos_durum('Bu filtrelere uygun ilan yok.', url_for('kayip.yeni'), 'İlan ver') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

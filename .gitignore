@@ -1,0 +1,18 @@
+venv/
+__pycache__/
+*.pyc
+app/static/yuklemeler/**
+!app/static/yuklemeler/**/
+!app/static/yuklemeler/**/.gitkeep
+ozel_dosyalar/**
+!ozel_dosyalar/**/
+!ozel_dosyalar/**/.gitkeep
+
+# Gizli bilgiler ve kayıtlar
+.env
+*.log
+
+# İşletim sistemi dosyaları
+Thumbs.db
+desktop.ini
+.DS_Store

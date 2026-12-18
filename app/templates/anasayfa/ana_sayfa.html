@@ -1,0 +1,139 @@
+{# Python kodu: app/bolumler/anasayfa.py  ·  Sayfaya özel stiller: static/css/bolumler/anasayfa.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/anasayfa.css') }}">{% endblock %}
+{% from "_makrolar.html" import hayvan_karti, ilan_karti, ikon with context %}
+{% block baslik %}Hayvan sahiplendirme{% endblock %}
+{% block icerik %}
+<div class="icerik">
+
+  {# ---------- Sayfa başlığı ---------- #}
+  <div class="sayfa-baslik">
+    <div>
+      <p class="ust-baslik">Mini Yuva</p>
+      <h1>Bir dost, bir yuva.</h1>
+      <p class="baslik-aciklama">Barınaktaki dostlarımızı tanıyın, birkaç dakikada başvurun.</p>
+    </div>
+    <span class="baslik-etiket">♡ Ücretsiz sahiplendirme</span>
+  </div>
+
+  {# ---------- Kapak: arama + gerçek fotoğraf ---------- #}
+  <section class="kapak">
+    <div class="kapak__metin">
+      <h2>Yuva arayan dostlarımızla tanışın.</h2>
+      <form method="get" action="{{ url_for('hayvanlar.liste') }}" class="hizli-arama">
+        <select name="tur" aria-label="Tür">
+          <option value="">Tüm türler</option>
+          {% for kod, ad in secenekler('tur') %}<option value="{{ kod }}">{{ ad }}</option>{% endfor %}
+        </select>
+        <select name="yas" aria-label="Yaş">
+          <option value="">Tüm yaşlar</option>
+          {% for kod, (ad, _a, _u) in YAS_GRUPLARI.items() %}<option value="{{ kod }}">{{ ad }}</option>{% endfor %}
+        </select>
+        <button class="dugme">{{ ikon('ara') }} Ara</button>
+      </form>
+      <div class="kapak__turler">
+        {% for kod, ad in [('kedi', 'Kediler'), ('kopek', 'Köpekler'), ('kus', 'Kuşlar'), ('tavsan', 'Tavşanlar')] %}
+          <a href="{{ url_for('hayvanlar.liste', tur=kod) }}">{{ ad }} <span>{{ tur_sayilari.get(kod, 0) }}</span></a>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="kapak__gorsel">
+      {% if vitrin %}
+        {% for v in vitrin %}
+          <a href="{{ url_for('hayvanlar.detay', hayvan_id=v.id) }}" class="kapak__foto kapak__foto--{{ loop.index }}">
+            <img src="{{ url_for('static', filename=v.foto) }}" alt="{{ v.ad }}"><span>{{ v.ad }}</span></a>
+        {% endfor %}
+      {% else %}
+        <div class="kapak__bos"><span>♡</span></div>
+      {% endif %}
+    </div>
+  </section>
+
+  {# ---------- Sayılar (0 olan kutu gösterilmez, site boş görünmesin) ---------- #}
+  <div class="sayilar">
+    {% if istatistik.yuva_arayan %}<div class="sayi"><strong>{{ istatistik.yuva_arayan }}</strong><span>yuva bekleyen dost</span></div>{% endif %}
+    {% if istatistik.sahiplenilen %}<div class="sayi"><strong>{{ istatistik.sahiplenilen }}</strong><span>sahiplendirildi</span></div>{% endif %}
+    {% if istatistik.kavusan %}<div class="sayi"><strong>{{ istatistik.kavusan }}</strong><span>kayıp dost ailesine kavuştu</span></div>{% endif %}
+    <div class="sayi"><strong>4 hafta</strong><span>sahiplendirme sonrası takip</span></div>
+  </div>
+
+  {# ---------- 01. Yeni gelenler ---------- #}
+  <section class="bolum">
+    <div class="bolum-baslik">
+      <h2>01. Yeni gelenler</h2>
+      <a href="{{ url_for('hayvanlar.liste') }}" class="ok-link">Tümünü gör</a>
+    </div>
+    {% if yeni_gelenler %}
+      <div class="izgara izgara--4">{% for h in yeni_gelenler %}{{ hayvan_karti(h) }}{% endfor %}</div>
+    {% else %}
+      <div class="bos"><p>Henüz yuva arayan bir dost eklenmedi.</p></div>
+    {% endif %}
+  </section>
+
+  {# ---------- 02. Uzun süredir bekleyenler ---------- #}
+  {% if uzun_bekleyenler %}
+  <section class="bolum">
+    <div class="bolum-baslik">
+      <h2>02. Uzun süredir bekleyenler</h2>
+      <a href="{{ url_for('hayvanlar.liste', sirala='uzun') }}" class="ok-link">Tümünü gör</a>
+    </div>
+    <div class="yatay-kaydir">{% for h in uzun_bekleyenler %}{{ hayvan_karti(h, uzun=True) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  {# ---------- 03. Destek ol ---------- #}
+  <section class="bolum">
+    <div class="bolum-baslik">
+      <h2>{{ '03' if uzun_bekleyenler else '02' }}. Bu ayın bağış hedefleri</h2>
+      <a href="{{ url_for('bagis.index') }}" class="dugme dugme--kucuk">Bağış yap</a>
+    </div>
+    <div class="izgara izgara--3">
+      {% for d in bagis_durumlari %}
+        <a href="{{ url_for('bagis.index', kategori=d.kod) }}" class="kart kart--hover hedef-kart">
+          <p class="kart-numara">0{{ loop.index }} / {{ d.ad }}</p>
+          <h3>%{{ d.yuzde }} tamamlandı</h3>
+          <span class="cubuk"><span style="width: {{ d.yuzde }}%"></span></span>
+          <p class="kucuk soluk">{{ d.toplanan | para }} / {{ d.hedef | para }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# ---------- Kayıp ve bulunan ---------- #}
+  <section class="bolum">
+    <div class="bolum-baslik">
+      <h2>{{ '04' if uzun_bekleyenler else '03' }}. Kayıp ve bulunan</h2>
+      <a href="{{ url_for('kayip.yeni') }}" class="dugme dugme--kucuk dugme--ikincil">İlan ver</a>
+    </div>
+    {% if kayiplar %}
+      <div class="izgara izgara--4">{% for i in kayiplar %}{{ ilan_karti(i) }}{% endfor %}</div>
+    {% else %}
+      <div class="bos"><p>Şu anda yayında kayıp ilanı yok.</p></div>
+    {% endif %}
+  </section>
+
+  {# ---------- Bakım rehberi ---------- #}
+  {% if bakim_yazilari %}
+  <section class="bolum">
+    <div class="bolum-baslik">
+      <h2>{{ '05' if uzun_bekleyenler else '04' }}. Bakım rehberinden</h2>
+      <a href="{{ url_for('bakim.liste') }}" class="ok-link">Tüm yazılar</a>
+    </div>
+    <div class="izgara izgara--3">
+      {% for y in bakim_yazilari %}
+        <a href="{{ url_for('bakim.yazi', slug=y.slug) }}" class="kart kart--hover bilgi-kart">
+          <p class="kart-numara">0{{ loop.index }} / {{ y.kategori | etiket('bakim_kategori') }}</p>
+          <h3>{{ y.baslik }}</h3>
+          {% if y.ozet %}<p>{{ y.ozet }}</p>{% endif %}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="hatirlatma">
+    <strong>Mini Yuva'dan hatırlatma:</strong> Sahiplendirme ücretsizdir; ilk ay boyunca haftalık takip yapılır.
+    <a href="{{ url_for('anasayfa.sahiplenme_rehberi') }}">Süreç nasıl işler?</a>
+  </div>
+</div>
+{% endblock %}

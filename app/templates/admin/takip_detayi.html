@@ -1,0 +1,95 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, secim_kutusu with context %}
+{% block baslik %}{{ s.hayvan_adi }} takibi{% endblock %}
+{% block icerik %}
+<p class="yol"><a href="{{ url_for('admin_takip.liste') }}">Takipler</a> / {{ s.hayvan_adi }}</p>
+<div class="satir-arasi">
+  <div>
+    <h1>{{ s.hayvan_adi }} · {{ s.ad_soyad }}{% if s.barinak_adi %} <span class="soluk kucuk">({{ s.barinak_adi }})</span>{% endif %}</h1>
+    <p class="soluk">Başlangıç {{ s.baslangic | tarih }} · {{ s.email }}{% if s.telefon %} · {{ s.telefon }}{% endif %}</p>
+  </div>
+  {{ rozet(s.durum, 'sahiplendirme_durum') }}
+</div>
+
+{# ---------------- HAFTALAR ---------------- #}
+<div class="haftalar haftalar--admin">
+  {% for t in takipler %}
+    <article class="kart hafta {{ 'hafta--gecikti' if t.gecikti }}" id="hafta{{ t.hafta }}">
+      <header><h3>{{ t.hafta }}. hafta</h3>{{ rozet(t.durum, 'takip_durum') }}</header>
+      <p class="kucuk soluk">Son tarih {{ t.son_tarih | tarih }}{% if t.gonderim %} · Gönderim {{ t.gonderim | tarihsaat }}{% endif %}</p>
+
+      {% if t.durum == 'bekliyor' %}
+        {% if t.gecikti %}<p class="kirmizi kucuk">{{ t.son_tarih | gun_farki }} gün gecikti</p>{% endif %}
+        {% if t.hatirlatma %}<p class="kucuk soluk">Son hatırlatma: {{ t.hatirlatma | tarihsaat }}</p>{% endif %}
+        {% if s.durum == 'takipte' %}
+          <form method="post" action="{{ url_for('admin_takip.hatirlat', takip_id=t.id) }}">{{ csrf() }}<button class="dugme dugme--kucuk dugme--ikincil">Hatırlatma gönder</button></form>
+        {% endif %}
+      {% else %}
+        <dl class="ozet-listesi kucuk">
+          <div><dt>Genel durum</dt><dd>{{ t.genel_durum | etiket('genel_durum') }}</dd></div>
+          <div><dt>Beslenme</dt><dd>{{ t.beslenme | satir_sonu }}</dd></div>
+          {% if t.saglik %}<div><dt>Sağlık</dt><dd>{{ t.saglik | satir_sonu }}</dd></div>{% endif %}
+          {% if t.notlar %}<div><dt>Not</dt><dd>{{ t.notlar | satir_sonu }}</dd></div>{% endif %}
+        </dl>
+        <div class="takip-fotolar">
+          {% for d in dosyalar.get(t.id, []) %}
+            {% if d.tur == 'foto' %}
+              <a href="{{ url_for('takip.dosya', dosya_id=d.id) }}" target="_blank"><img src="{{ url_for('takip.dosya', dosya_id=d.id) }}" alt="" loading="lazy"></a>
+            {% else %}
+              <a href="{{ url_for('takip.dosya', dosya_id=d.id) }}" target="_blank" class="belge">📄 {{ d.orijinal_ad }}</a>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <form method="post" action="{{ url_for('admin_takip.degerlendir', takip_id=t.id) }}" class="form">
+          {{ csrf() }}
+          <label>Değerlendirme {{ secim_kutusu('degerlendirme', 'degerlendirme', t.degerlendirme, 'Seçin', True) }}</label>
+          <label>Not <span class="soluk">(kullanıcı görür)</span><textarea name="admin_notu" rows="2">{{ t.admin_notu or '' }}</textarea></label>
+          <button class="dugme dugme--kucuk">{{ 'Güncelle' if t.durum == 'degerlendirildi' else 'Değerlendir' }}</button>
+        </form>
+      {% endif %}
+    </article>
+  {% endfor %}
+</div>
+
+{# ---------------- SONUÇ ---------------- #}
+{% if s.durum == 'takipte' %}
+  <div class="admin-izgara">
+    <section class="kart">
+      <h2>Süreci tamamla</h2>
+      {% if hepsi_degerlendi %}
+        <p>Tüm haftalar değerlendirildi. Tamamlandığında kullanıcı için sertifika oluşur.</p>
+        <form method="post" action="{{ url_for('admin_takip.sonuc', sahiplendirme_id=s.id) }}">{{ csrf() }}<button name="islem" value="tamamla" class="dugme">Başarıyla tamamla</button></form>
+      {% else %}
+        <p class="soluk">Tüm haftalar değerlendirildiğinde süreç tamamlanabilir.</p>
+      {% endif %}
+    </section>
+    <section class="kart">
+      <details class="acilir-bolum">
+        <summary class="kirmizi">Olumsuz olarak kapat</summary>
+        <form method="post" action="{{ url_for('admin_takip.sonuc', sahiplendirme_id=s.id) }}" class="form">
+          {{ csrf() }}<input type="hidden" name="islem" value="basarisiz">
+          <label>Açıklama <textarea name="neden" rows="3" required></textarea></label>
+          <label class="onay"><input type="checkbox" name="hayvan_geri" checked> <span>Hayvanı tekrar sahiplendirmeye aç</span></label>
+          {% if bas_admin_mi() %}<label class="onay"><input type="checkbox" name="engelle"> <span>Kullanıcıyı engelle (tekrar başvuru yapamaz)</span></label>{% endif %}
+          <button class="dugme dugme--tehlike">Olumsuz kapat</button>
+        </form>
+      </details>
+    </section>
+  </div>
+{% elif s.durum == 'tamamlandi' %}
+  <section class="kart">
+    <h2>Mutlu son</h2>
+    <p><a href="{{ url_for('takip.sertifika', sahiplendirme_id=s.id) }}" target="_blank">Sertifikayı görüntüle ↗</a></p>
+    <form method="post" action="{{ url_for('admin_takip.sonuc', sahiplendirme_id=s.id) }}" class="form">
+      {{ csrf() }}<input type="hidden" name="islem" value="mutlu_son">
+      <label>Hikaye <span class="soluk">(kullanıcının izniyle "Mutlu sonlar" sayfasında yayınlanır)</span><textarea name="hikaye" rows="4">{{ s.hikaye or '' }}</textarea></label>
+      <label class="onay"><input type="checkbox" name="yayinla" {{ 'checked' if s.mutlu_son }}> <span>Mutlu sonlar sayfasında yayınla</span></label>
+      <button class="dugme dugme--ikincil">Kaydet</button>
+    </form>
+  </section>
+{% else %}
+  <p class="mesaj mesaj--hata">Süreç olumsuz kapatıldı: {{ s.hikaye }}</p>
+{% endif %}
+{% endblock %}

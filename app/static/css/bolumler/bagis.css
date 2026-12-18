@@ -1,0 +1,83 @@
+/* bagis.py bölümünün sayfalarına özel stiller (3 adımlı bağış + admin bağışlar sayfası).
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+
+/* ===== ADIM GÖSTERGESİ (bagis/_adimlar.html) ===== */
+.bagis-adimlari { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.bagis-adimlari li { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; border-radius: var(--kose-kucuk);
+                     background: var(--kart); border: 1.5px solid var(--kum); color: var(--yazi-soluk); font-weight: 700; font-size: .92rem; }
+.bagis-adimlari li span { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; flex: none; border-radius: 50%;
+                          background: var(--kum); color: var(--yazi); font-size: .8rem; }
+.bagis-adimlari li.simdi { border-color: var(--ana); color: var(--ana-koyu); background: var(--ana-acik); }
+.bagis-adimlari li.simdi span { background: var(--ana); color: #fff; }
+.bagis-adimlari li.bitti { color: var(--yazi); }
+.bagis-adimlari li.bitti span { background: var(--yesil); color: #fff; }
+@media (max-width: 560px) {
+  .bagis-adimlari li { flex-direction: column; gap: .25rem; padding: .5rem .25rem; font-size: .75rem; text-align: center; }
+}
+
+/* ===== 1. ADIM: TUTAR (bagis_yap.html) ===== */
+.bagis-duzeni > div > .kart + .kart, .bagis-duzeni > div > .kart + form { margin-top: 1.25rem; }
+.bagis-adim-sayfasi { padding-top: 2rem; padding-bottom: 3rem; }
+.adim-baslik { font-size: 1.2rem; margin: 0 0 1rem; }
+
+.barinak-secimi { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: .75rem; }
+.barinak-secenek { display: flex; flex-direction: column; gap: .2rem; padding: .9rem 1rem; border: 1.5px solid var(--kum);
+                   border-radius: var(--kose); text-decoration: none; color: var(--yazi); background: var(--kart); }
+.barinak-secenek:hover { border-color: var(--ana-ara); }
+.barinak-secenek.secili { border-color: var(--ana); background: var(--ana-acik); box-shadow: 0 0 0 3px var(--ana-acik); }
+
+/* Tutar ve sıklık seçimi: radyo düğmeleri büyük kutular gibi görünür (JavaScript yok) */
+.tutar-kutulari { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; }
+.siklik-secimi { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.form .tutar-kutulari label, .form .siklik-secimi label { position: relative; flex-direction: row; cursor: pointer; margin: 0; }
+.tutar-kutulari input[type=radio], .siklik-secimi input { position: absolute; opacity: 0; pointer-events: none; }
+.tutar-kutulari label:not(.tutar-diger) > span, .siklik-secimi span {
+  display: grid; place-items: center; width: 100%; min-height: 3.2rem; padding: .5rem; border: 1.5px solid var(--kum);
+  border-radius: var(--kose-kucuk); background: var(--kart); font-weight: 800; font-size: 1.05rem; color: var(--yazi); }
+.tutar-kutulari input:checked + span, .siklik-secimi input:checked + span {
+  border-color: var(--ana); background: var(--ana-acik); color: var(--ana-koyu); box-shadow: 0 0 0 3px var(--ana-acik); }
+.tutar-kutulari input:focus-visible + span, .siklik-secimi input:focus-visible + span { outline: 3px solid var(--ana-ara); outline-offset: 2px; }
+.form .tutar-diger { flex-direction: column; justify-content: center; gap: 0; min-height: 3.2rem; border: 1.5px dashed var(--ana-ara);
+                     border-radius: var(--kose-kucuk); padding: .25rem .6rem; background: var(--kart); }
+.tutar-diger span { font-weight: 700; font-size: .8rem; color: var(--yazi-soluk); }
+.form .tutar-diger input, html[data-tema="koyu"] .form .tutar-kutulari .tutar-diger input { width: 100%; border: 0; padding: 0; min-height: 0; height: auto;
+                     font-weight: 800; font-size: 1.05rem; background: transparent; box-shadow: none; }
+@media (max-width: 560px) { .tutar-kutulari { grid-template-columns: repeat(2, 1fr); } }
+
+.hedef-satir { margin-bottom: .75rem; }
+.ihtiyac-listesi { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: .5rem; }
+.ihtiyac-baglanti { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .65rem .75rem;
+                    border: 1.5px solid var(--kum); border-radius: var(--kose-kucuk); text-decoration: none; color: var(--yazi);
+                    transition: border-color .2s, background .2s; }
+.ihtiyac-baglanti:hover, .ihtiyac-baglanti.secili { border-color: var(--ana); background: var(--ana-acik); }
+.ihtiyac-baglanti__metin { display: flex; flex-direction: column; }
+.ihtiyac-baglanti__eylem { color: var(--ana); font-weight: 600; margin-top: .15rem; }
+.secili-ihtiyac { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .7rem .9rem;
+                  background: var(--terracotta-acik); border: 1px solid var(--terracotta); border-radius: var(--kose-kucuk); }
+
+/* ===== 2. ADIM: KART (odeme.html) ===== */
+.kredi-karti { max-width: 360px; aspect-ratio: 1.586; margin: 0 auto .5rem; padding: 1.1rem 1.3rem; border-radius: 16px;
+               display: flex; flex-direction: column; justify-content: space-between; color: #fff;
+               background: linear-gradient(135deg, #7a4356 0%, #98566b 55%, #bd788b 100%); box-shadow: 0 12px 28px rgba(122, 67, 86, .35); }
+.kredi-karti__ust { display: flex; justify-content: space-between; align-items: center; font-weight: 800; letter-spacing: 3px; }
+.kredi-karti__cip { width: 42px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #f3d9a4, #caa25c); }
+.kredi-karti__no { font-size: 1.35rem; letter-spacing: 3px; font-family: ui-monospace, Consolas, monospace; }
+.kredi-karti__alt { display: flex; justify-content: space-between; font-size: .85rem; font-weight: 700; text-transform: uppercase; }
+.kredi-karti__alt small { display: block; font-size: .62rem; font-weight: 600; opacity: .75; letter-spacing: 1px; }
+.kart-no-alani { letter-spacing: .1em; }
+.bagis-ozeti__toplam { display: flex; justify-content: space-between; align-items: baseline; margin: 1rem 0 .75rem; padding-top: .75rem;
+                       border-top: 1px dashed var(--kum); }
+.bagis-ozeti__toplam strong { font-size: 1.5rem; color: var(--ana); }
+
+/* ===== 3. ADIM: SONUÇ (tesekkurler.html) ===== */
+.sonuc-karti { max-width: 620px; margin: 0 auto; }
+.sonuc-karti__ikon { width: 64px; height: 64px; margin: 0 auto .5rem; border-radius: 50%; display: grid; place-items: center;
+                     background: var(--yesil); color: #fff; font-size: 2rem; font-weight: 800; }
+.sonuc-karti__liste { text-align: left; margin: 1.25rem 0; }
+.sonuc-karti__hedef { text-align: left; margin-bottom: 1rem; }
+
+/* ===== ADMIN BAĞIŞLAR (admin/bagislar.html) ===== */
+.bolum-basligi { margin-top: 2rem; }
+.ihtiyac-etiketi { display: inline-block; margin-top: .2rem; padding: .05rem .45rem; border-radius: 6px;
+                   background: var(--terracotta-acik); color: #8a5038; }
+

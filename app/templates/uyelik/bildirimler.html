@@ -1,0 +1,25 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "panel_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import bos_durum with context %}
+{% block baslik %}Bildirimler{% endblock %}
+{% block panel_icerik %}
+<div class="sayfa-baslik-satir">
+  <h1>Bildirimler</h1>
+  {% if bildirimler %}
+    <form method="post">{{ csrf() }}<button class="dugme dugme--ikincil dugme--kucuk">Tümünü okundu yap</button></form>
+  {% endif %}
+</div>
+{% if bildirimler %}
+  <ul class="konu-listesi kart">
+    {% for b in bildirimler %}
+      <li class="{{ 'okunmamis' if not b.okundu }}">
+        <a href="{{ url_for('panel.bildirim_ac', bildirim_id=b.id) }}">{{ b.mesaj }}</a>
+        <span class="kucuk soluk">{{ b.olusturma | tarihsaat }}</span>
+      </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  {{ bos_durum('Bildiriminiz yok.') }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,59 @@
+{# Python kodu: app/bolumler/forum.py  ·  Sayfaya özel stiller: static/css/bolumler/forum.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/forum.css') }}">{% endblock %}
+{% block baslik %}{{ konu.baslik }}{% endblock %}
+{% block icerik %}
+<section class="kap forum-konu">
+  <p class="yol"><a href="{{ url_for('forum.liste') }}">Sohbet</a> / <a href="{{ url_for('forum.liste', kategori=konu.kategori) }}">{{ konu.kategori | etiket('forum_kategori') }}</a></p>
+  <h1>{% if konu.kilitli %}🔒 {% endif %}{{ konu.baslik }}</h1>
+
+  <article class="kart gonderi gonderi--ilk">
+    <header><strong>{{ konu.ad_soyad }}</strong> <span class="soluk kucuk">{{ konu.olusturma | tarihsaat }}</span></header>
+    <p>{{ konu.icerik | satir_sonu }}</p>
+    <footer>
+      {% if g.kullanici and g.kullanici.id != konu.kullanici_id %}
+        <a href="{{ url_for('sikayet.form', tip='konu', hedef_id=konu.id) }}" class="kucuk soluk">Şikayet et</a>
+      {% endif %}
+      {% if bas_admin_mi() %}
+        <form method="post" action="{{ url_for('admin_forum.konu_islem', konu_id=konu.id) }}" class="satir-ici">
+          {{ csrf() }}<input type="hidden" name="geri" value="{{ request.path }}">
+          <button name="islem" value="kilit" class="link-dugme kucuk">{{ 'Kilidi aç' if konu.kilitli else 'Konuyu kilitle' }}</button>
+        </form>
+      {% endif %}
+    </footer>
+  </article>
+
+  <h2 id="yorumlar">{{ yorumlar | length }} yorum</h2>
+  {% for y in yorumlar %}
+    <article class="kart gonderi" {% if loop.last %}id="son"{% endif %}>
+      <header>
+        <strong>{{ y.ad_soyad }}</strong>{% if y.rol in ('bas_admin', 'barinak_admin') %} <span class="rozet rozet--yesil">Mini Yuva</span>{% endif %}
+        <span class="soluk kucuk">{{ y.olusturma | tarihsaat }}</span>
+      </header>
+      <p>{{ y.icerik | satir_sonu }}</p>
+      <footer>
+        {% if g.kullanici and g.kullanici.id != y.kullanici_id %}
+          <a href="{{ url_for('sikayet.form', tip='yorum', hedef_id=y.id) }}" class="kucuk soluk">Şikayet et</a>
+        {% endif %}
+        {% if g.kullanici and (g.kullanici.id == y.kullanici_id or bas_admin_mi()) %}
+          <form method="post" action="{{ url_for('forum.yorum_sil', yorum_id=y.id) }}" class="satir-ici">
+            {{ csrf() }}<button class="link-dugme kucuk kirmizi">Sil</button>
+          </form>
+        {% endif %}
+      </footer>
+    </article>
+  {% endfor %}
+
+  {% if konu.kilitli %}
+    <p class="mesaj mesaj--bilgi">Bu konu yorumlara kapatılmıştır.</p>
+  {% elif g.kullanici %}
+    <form method="post" class="form kart">
+      {{ csrf() }}
+      <label>Yorumunuz <textarea name="icerik" rows="4" required></textarea></label>
+      <button class="dugme">Gönder</button>
+    </form>
+  {% else %}
+    <p class="mesaj mesaj--bilgi">Yorum yazmak için <a href="{{ url_for('hesap.giris', sonraki=request.path) }}">giriş yapın</a>.</p>
+  {% endif %}
+</section>
+{% endblock %}

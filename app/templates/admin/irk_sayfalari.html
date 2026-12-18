@@ -1,0 +1,32 @@
+{# Python kodu: app/bolumler/bakim.py  ·  Sayfaya özel stiller: static/css/bolumler/bakim.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bakim.css') }}">{% endblock %}
+{% block baslik %}Irk Sayfaları{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+  <h1>Irk sayfaları</h1>
+  <a href="{{ url_for('admin_bakim.irk_form') }}" class="dugme">+ Yeni ırk</a>
+</div>
+<p class="soluk kucuk">Fotoğraf yüklemek için ırkı düzenleyin. Ya da fotoğrafı <code>app/static/img/irklar/&lt;adres&gt;.jpg</code> adıyla klasöre koyun (ör. <code>tekir.jpg</code>).</p>
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th></th><th>Irk</th><th>Tür</th><th>Adres</th><th>Durum</th><th></th></tr></thead>
+    <tbody>
+      {% for i in irklar %}
+        <tr>
+          <td style="width:64px">{% if i.foto_yolu %}<img src="{{ url_for('static', filename=i.foto_yolu) }}" alt="" class="admin-irk-foto">{% else %}<span class="admin-irk-foto admin-irk-foto--yok">—</span>{% endif %}</td>
+          <td><strong>{{ i.ad }}</strong></td>
+          <td>{{ turler[i.tur].ad if i.tur in turler else i.tur }}</td>
+          <td class="kucuk soluk">{{ i.slug }}</td>
+          <td>{% if i.yayinda %}<span class="rozet rozet--yesil">Yayında</span>{% else %}<span class="rozet rozet--gri">Taslak</span>{% endif %}</td>
+          <td class="sag dugme-grubu">
+            {% if i.yayinda %}<a href="{{ url_for('bakim.irk', tur=i.tur, slug=i.slug) }}" target="_blank" class="kucuk">Gör ↗</a>{% endif %}
+            <a href="{{ url_for('admin_bakim.irk_form', irk_id=i.id) }}" class="dugme dugme--kucuk dugme--ikincil">Düzenle</a>
+            <form method="post" action="{{ url_for('admin_bakim.irk_sil', irk_id=i.id) }}">{{ csrf() }}<button class="link-dugme kucuk kirmizi">Sil</button></form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="soluk">Irk yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{# Python kodu: app/bolumler/bakim.py  ·  Sayfaya özel stiller: static/css/bolumler/bakim.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bakim.css') }}">{% endblock %}
+{% block baslik %}{{ yazi.baslik }}{% endblock %}
+{% block icerik %}
+<div class="icerik">
+  <p class="yol"><a href="{{ url_for('anasayfa.index') }}">Ana sayfa</a> / <a href="{{ url_for('bakim.liste') }}">Bakım rehberi</a> / <strong>{{ yazi.baslik }}</strong></p>
+
+  <div class="sayfa-baslik">
+    <div>
+      <p class="ust-baslik">{{ yazi.kategori | etiket('bakim_kategori') }} · Bakım rehberi</p>
+      <h1>{{ yazi.baslik }}</h1>
+      {% if yazi.ozet %}<p class="baslik-aciklama">{{ yazi.ozet }}</p>{% endif %}
+    </div>
+  </div>
+
+  <div class="yazi-duzeni">
+    <article class="yazi-icerik">
+      {{ yazi.icerik | paragraf }}
+      <div class="uyari">
+        <h3>Önemli</h3>
+        <p>Bu yazı genel bilgi amaçlıdır. Sağlık sorunlarında veteriner hekime başvurun.</p>
+      </div>
+    </article>
+    <aside class="yazi-yan">
+      {% if benzerler %}
+        <div class="kart">
+          <p class="kart-numara">Diğer yazılar</p>
+          <ul class="sade-liste">{% for b in benzerler %}<li><a href="{{ url_for('bakim.yazi', slug=b.slug) }}">{{ b.baslik }}</a></li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+      <a href="{{ url_for('hayvanlar.liste') }}" class="kart kart--hover bilgi-kart">
+        <p class="kart-numara">Sahiplen</p>
+        <h3>Yuva arayan dostlarımıza göz atın</h3>
+      </a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

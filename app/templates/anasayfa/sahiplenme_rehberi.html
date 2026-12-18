@@ -1,0 +1,35 @@
+{# Python kodu: app/bolumler/anasayfa.py  ·  Sayfaya özel stiller: static/css/bolumler/anasayfa.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/anasayfa.css') }}">{% endblock %}
+{% block baslik %}Sahiplenme Süreci{% endblock %}
+{% block icerik %}
+<section class="kap okuma">
+  <article class="metin">
+    <h1>Sahiplenme süreci nasıl işler?</h1>
+    <p class="okuma__ozet">Bir hayvanı sahiplenmek 10-15 yıllık bir sorumluluktur. Süreci, hem sizin hem de dostunuzun
+      mutlu olacağı şekilde birlikte planlıyoruz.</p>
+
+    <ol class="adimlar adimlar--dikey">
+      <li><strong>Üye olun</strong><span>Başvuru yapmak ve süreci takip etmek için ücretsiz bir hesap oluşturun.</span></li>
+      <li><strong>Tanışın</strong><span>Hayvan profillerinde karakter, enerji seviyesi, çocuklarla ve diğer hayvanlarla
+        uyum ile sağlık kayıtlarını inceleyin.</span></li>
+      <li><strong>Başvurun</strong><span>Evinizi, yaşam düzeninizi ve deneyiminizi anlatan formu doldurun.</span></li>
+      <li><strong>Değerlendirme</strong><span>Ekibimiz başvurunuzu inceler. Aynı hayvana birden fazla başvuru varsa
+        hayvanın ihtiyaçlarına en uygun yuva seçilir. Sonuç size bildirim ve e-postayla iletilir.</span></li>
+      <li><strong>Yeni yuva</strong><span>Onaylandıktan sonra dostunuz sizinle birlikte eve gider.</span></li>
+      <li><strong>4 haftalık takip</strong><span>Her hafta fotoğraf ve kısa bir form yüklersiniz. Ekibimiz her yüklemeyi
+        değerlendirir, gerekirse destek olur.</span></li>
+      <li><strong>Sertifika</strong><span>Takip tamamlandığında sahiplendirme sertifikanız oluşur.</span></li>
+    </ol>
+
+    <h2>Başvurmadan önce kendinize sorun</h2>
+    <ul>
+      <li>Ev sahibim ve evdeki herkes bu karara katılıyor mu?</li>
+      <li>Tatile ya da taşınmaya gittiğimde dostuma kim bakacak?</li>
+      <li>Mama, aşı ve olası tedavi giderlerini karşılayabilir miyim?</li>
+      <li>Günlük yürüyüş, oyun ve ilgi için yeterli zamanım var mı?</li>
+    </ul>
+    <p><a href="{{ url_for('hayvanlar.liste') }}" class="dugme">Yuva arayanları gör</a></p>
+  </article>
+</section>
+{% endblock %}

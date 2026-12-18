@@ -1,0 +1,40 @@
+{# Python kodu: app/bolumler/barinaklar.py  ·  Sayfaya özel stiller: static/css/bolumler/barinaklar.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/barinaklar.css') }}">{% endblock %}
+{% from "_makrolar.html" import il_secimi with context %}
+{% block baslik %}Barınak Admini Başvurusu{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi">
+  <h1>Barınak admini başvurusu</h1>
+  <p class="soluk">Barınağınızın hayvanlarını Mini Yuva'da sahiplendirmek için başvurun.
+    Başvurunuz site yöneticisi (baş admin) tarafından onaylandıktan sonra yönetim paneline giriş yapabilirsiniz.</p>
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    <h2>Barınak bilgileri</h2>
+    <label>Barınak adı <span class="kirmizi">*</span>
+      <input name="barinak_adi" required minlength="3" maxlength="120" value="{{ form.barinak_adi }}"
+             placeholder="Örn: Şehitkamil Can Dostlar Barınağı"></label>
+    <p class="ipucu">Barınağınız zaten Mini Yuva'da kayıtlıysa adını aynen yazın; o barınağa ek yetkili olarak başvurmuş olursunuz.</p>
+    <div class="form__ikili">
+      <label>Barınağın bulunduğu il {{ il_secimi('sehir', form.sehir) }}</label>
+      <label>Barınak telefonu <span class="soluk">(isteğe bağlı)</span><input name="telefon" value="{{ form.telefon }}"></label>
+    </div>
+    <label>Adres <span class="soluk">(isteğe bağlı)</span><input name="adres" maxlength="255" value="{{ form.adres }}"></label>
+
+    <h2>Yetkili bilgileri</h2>
+    <label>Ad soyad <input name="ad_soyad" required minlength="3" value="{{ form.ad_soyad }}"></label>
+    <label>E-posta <input type="email" name="email" required value="{{ form.email }}"></label>
+    <div class="form__ikili">
+      <label>Şifre <input type="password" name="sifre" required minlength="8"></label>
+      <label>Şifre tekrar <input type="password" name="sifre_tekrar" required minlength="8"></label>
+    </div>
+    <label class="onay">
+      <input type="checkbox" name="kvkk" required {{ 'checked' if form.kvkk }}>
+      <span><a href="{{ url_for('anasayfa.kvkk') }}" target="_blank">KVKK aydınlatma metnini</a> okudum,
+        barınak adına başvurmaya yetkili olduğumu beyan ederim.</span>
+    </label>
+    <button class="dugme dugme--tam">Başvuruyu gönder</button>
+  </form>
+  <p class="kucuk soluk">Zaten onaylı bir hesabınız var mı? <a href="{{ url_for('admin.giris') }}">Admin girişi</a></p>
+</section>
+{% endblock %}

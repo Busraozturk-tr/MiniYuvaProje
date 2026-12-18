@@ -1,0 +1,46 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import secim_kutusu with context %}
+{% block baslik %}{{ hayvan.ad }} için başvuru{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi">
+  <p class="yol"><a href="{{ url_for('hayvanlar.detay', hayvan_id=hayvan.id) }}">{{ hayvan.ad }}</a> / Başvuru</p>
+  <h1>{{ hayvan.ad }} için sahiplenme başvurusu</h1>
+  <p class="soluk">Bu bilgiler, {{ hayvan.ad }} için en uygun yuvayı bulmamıza yardımcı olur. Tüm yanıtlar gizli tutulur.</p>
+
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    <fieldset>
+      <legend>Eviniz</legend>
+      <div class="form__ikili">
+        <label>Ev tipi {{ secim_kutusu('ev_tipi', 'ev_tipi', form.ev_tipi, 'Seçin', True) }}</label>
+        <label>Ev sahibi izni {{ secim_kutusu('ev_sahibi_izni', 'ev_sahibi_izni', form.ev_sahibi_izni, 'Seçin', True) }}</label>
+      </div>
+      <label>Evde kimler yaşıyor? <input name="evdekiler" required placeholder="Örn: eşim ve ben, 8 yaşında bir çocuk" value="{{ form.evdekiler }}"></label>
+      <label class="onay"><input type="checkbox" name="cocuk_var" {{ 'checked' if form.cocuk_var }}> <span>Evde 12 yaşından küçük çocuk var</span></label>
+      <label>Evde başka hayvan var mı? <input name="diger_hayvan" placeholder="Örn: 3 yaşında kısırlaştırılmış bir kedi" value="{{ form.diger_hayvan }}"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Yaşam düzeniniz</legend>
+      <label>Çalışma düzeniniz ve hayvanın günde kaç saat yalnız kalacağı
+        <input name="calisma_duzeni" required placeholder="Örn: hafta içi 9-18 ofisteyim, günde ~7 saat yalnız kalır" value="{{ form.calisma_duzeni }}"></label>
+      <label>Daha önce hayvan baktınız mı? <textarea name="deneyim" rows="3">{{ form.deneyim }}</textarea></label>
+      <label>Neden onu sahiplenmek istiyorsunuz? <span class="soluk">(en az 30 karakter)</span>
+        <textarea name="neden" rows="4" required minlength="30">{{ form.neden }}</textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Onaylar</legend>
+      <label class="onay"><input type="checkbox" name="taahhut" required {{ 'checked' if form.taahhut }}>
+        <span>Başvurum onaylanırsa 4 hafta boyunca her hafta fotoğraf ve kısa bir form yükleyeceğimi kabul ediyorum.</span></label>
+      <label class="onay"><input type="checkbox" name="kvkk" required {{ 'checked' if form.kvkk }}>
+        <span><a href="{{ url_for('anasayfa.kvkk') }}" target="_blank">KVKK aydınlatma metni</a> kapsamında bilgilerimin
+          başvurunun değerlendirilmesi için işlenmesine açık rıza veriyorum.</span></label>
+    </fieldset>
+
+    <button class="dugme">Başvuruyu gönder</button>
+  </form>
+</section>
+{% endblock %}

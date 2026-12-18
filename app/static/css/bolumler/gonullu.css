@@ -1,0 +1,8 @@
+/* gonullu.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+/* ===== HTML_ADMIN_GONULLU_BASVURULARI ===== */
+/* ---------- 3. LİSTE VE KONTROL EKRANLARI ---------- */
+.basvuru-satiri { display: grid; grid-template-columns: 1.5fr 1fr; gap: 1.5rem; }
+@media (max-width: 800px) {
+  .basvuru-satiri { grid-template-columns: 1fr; }
+}

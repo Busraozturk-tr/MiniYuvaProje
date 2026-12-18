@@ -1,0 +1,12 @@
+{# Bağış sayfalarının üstündeki adım göstergesi: adimlar(1) ... adimlar(3)
+   Kullanım: {% from "bagis/_adimlar.html" import adimlar %} {{ adimlar(2) }} #}
+{% macro adimlar(simdiki) %}
+<ol class="bagis-adimlari" id="adimlar" aria-label="Bağış adımları">
+  {% for ad in ['Tutar', 'Kart', 'Sonuç'] %}
+    <li class="{{ 'bitti' if loop.index < simdiki }} {{ 'simdi' if loop.index == simdiki }}"
+        {% if loop.index == simdiki %}aria-current="step"{% endif %}>
+      <span>{{ '✓' if loop.index < simdiki else loop.index }}</span>{{ ad }}
+    </li>
+  {% endfor %}
+</ol>
+{% endmacro %}

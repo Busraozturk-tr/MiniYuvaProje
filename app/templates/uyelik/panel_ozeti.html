@@ -1,0 +1,64 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "panel_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}Panelim{% endblock %}
+{% block panel_icerik %}
+<h1>Merhaba {{ g.kullanici.ad_soyad.split(' ')[0] }}</h1>
+
+{% if sahiplendirmeler %}
+  <h2>Takip süreciniz</h2>
+  {% for s in sahiplendirmeler %}
+    <div class="kart takip-ozet">
+      <div class="takip-ozet__ust">
+        <strong>{{ s.hayvan_adi }}</strong>
+        <span class="kucuk soluk">{{ s.tamamlanan }}/{{ s.takipler | length }} hafta yüklendi</span>
+      </div>
+      <ol class="hafta-cubugu">
+        {% for t in s.takipler %}
+          <li class="hafta-cubugu__{{ 'gecikti' if t.gecikti else ('acik' if t.acik else t.durum) }}">{{ t.hafta }}. hafta<br><span>{{ t.son_tarih | tarih }}</span></li>
+        {% endfor %}
+      </ol>
+      {% set acik = s.takipler | selectattr('acik') | list %}
+      {% if acik %}
+        <a href="{{ url_for('takip.yukle', takip_id=acik[0].id) }}" class="dugme">{{ acik[0].hafta }}. haftayı yükle</a>
+      {% endif %}
+      <a href="{{ url_for('takip.ozet', sahiplendirme_id=s.id) }}" class="ok-link">Detaylar →</a>
+    </div>
+  {% endfor %}
+{% endif %}
+
+<div class="iki-sutun iki-sutun--esit">
+  <div class="kart">
+    <h3>Aktif başvurularım</h3>
+    {% if basvurular %}
+      <ul class="sade-liste">
+        {% for b in basvurular %}<li>{{ b.hayvan_adi }} {{ rozet(b.durum, 'basvuru_durum') }}</li>{% endfor %}
+      </ul>
+    {% else %}
+      <p class="soluk">Değerlendirmede başvurunuz yok. <a href="{{ url_for('hayvanlar.liste') }}">Yuva arayanlara göz atın.</a></p>
+    {% endif %}
+  </div>
+  <div class="kart">
+    <h3>Son bildirimler</h3>
+    {% if bildirimler %}
+      <ul class="sade-liste">
+        {% for b in bildirimler %}
+          <li class="{{ 'okunmamis' if not b.okundu }}"><a href="{{ url_for('panel.bildirim_ac', bildirim_id=b.id) }}">{{ b.mesaj }}</a>
+            <span class="kucuk soluk">{{ b.olusturma | tarihsaat }}</span></li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="soluk">Bildiriminiz yok.</p>{% endif %}
+  </div>
+</div>
+
+{% if gecici or gonullu %}
+  <div class="kart">
+    <h3>Destek başvurularım</h3>
+    <ul class="sade-liste">
+      {% for b in gecici %}<li>Geçici yuva ({{ b.olusturma | tarih }}) {{ rozet(b.durum, 'basit_durum') }}</li>{% endfor %}
+      {% for b in gonullu %}<li>Gönüllü ({{ b.olusturma | tarih }}) {{ rozet(b.durum, 'basit_durum') }}</li>{% endfor %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

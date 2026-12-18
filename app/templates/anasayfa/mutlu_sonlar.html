@@ -1,0 +1,31 @@
+{# Python kodu: app/bolumler/anasayfa.py  ·  Sayfaya özel stiller: static/css/bolumler/anasayfa.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/anasayfa.css') }}">{% endblock %}
+{% from "_makrolar.html" import bos_durum with context %}
+{% block baslik %}Mutlu Sonlar{% endblock %}
+{% block icerik %}
+<section class="sayfa-basi">
+  <div class="kap">
+    <h1>Mutlu sonlar</h1>
+    <p class="soluk">1 aylık takip sürecini başarıyla tamamlayan dostlarımız ve yeni aileleri.</p>
+  </div>
+</section>
+<section class="kap">
+  {% if hikayeler %}
+    <div class="izgara izgara--3">
+      {% for m in hikayeler %}
+        <article class="kart hikaye-karti">
+          {% if m.kapak %}<img src="{{ url_for('static', filename=m.kapak) }}" alt="{{ m.hayvan_adi }}" loading="lazy">{% endif %}
+          <div class="kart__govde">
+            <h3>{{ m.hayvan_adi }}</h3>
+            <p>{{ m.hikaye | satir_sonu if m.hikaye else 'Yeni ailesiyle çok mutlu!' }}</p>
+            <p class="soluk kucuk">{{ m.ad_soyad.split(' ')[0] }} ailesi · {{ m.tamamlanma | tarih }}</p>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    {{ bos_durum('İlk mutlu son hikayesi çok yakında burada olacak.', url_for('hayvanlar.liste'), 'Yuva arayanları gör') }}
+  {% endif %}
+</section>
+{% endblock %}

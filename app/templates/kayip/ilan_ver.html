@@ -1,0 +1,50 @@
+{# Python kodu: app/bolumler/kayip.py  ·  Sayfaya özel stiller: static/css/bolumler/kayip.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/kayip.css') }}">{% endblock %}
+{% from "_makrolar.html" import secim_kutusu, il_secimi with context %}
+{% block baslik %}İlan Ver{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi">
+  <h1>Kayıp / bulunan ilanı ver</h1>
+  <p class="soluk">İlanınız admin onayından sonra yayınlanır. Telefon numaranız paylaşılmaz; size site üzerinden mesaj gönderilir.</p>
+
+  <form method="post" enctype="multipart/form-data" class="form kart">
+    {{ csrf() }}
+    <fieldset>
+      <legend>İlan</legend>
+      <div class="secim-satiri">
+        <label class="secim-hap"><input type="radio" name="tip" value="kayip" required {{ 'checked' if form.tip == 'kayip' }}><span>Hayvanımı kaybettim</span></label>
+        <label class="secim-hap"><input type="radio" name="tip" value="bulundu" {{ 'checked' if form.tip == 'bulundu' }}><span>Bir hayvan buldum</span></label>
+      </div>
+      <label>Başlık <input name="baslik" required minlength="5" maxlength="120" placeholder="Örn: Kadıköy Moda'da gri tekir kedi kayıp" value="{{ form.baslik }}"></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Hayvan</legend>
+      <div class="form__ikili">
+        <label>Tür {{ secim_kutusu('tur', 'tur', form.tur, 'Seçin', True) }}</label>
+        <label>Cinsiyet {{ secim_kutusu('cinsiyet', 'cinsiyet', form.cinsiyet, 'Bilinmiyor') }}</label>
+        <label>Cins <input name="cins" value="{{ form.cins }}"></label>
+        <label>Renk <input name="renk" value="{{ form.renk }}"></label>
+      </div>
+      <label>Tasma / çip / küpe <input name="tasma_cip" placeholder="Örn: kırmızı tasma, çipli" value="{{ form.tasma_cip }}"></label>
+      <label>Ayırt edici özellikler <textarea name="ozellikler" rows="2">{{ form.ozellikler }}</textarea></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Ne zaman, nerede?</legend>
+      <div class="form__ikili">
+        <label>Tarih <input type="date" name="olay_tarihi" required max="{{ bugun.isoformat() }}" value="{{ form.olay_tarihi }}"></label>
+        <label>İl {{ il_secimi('il', form.il, 'Seçin', True) }}</label>
+        <label>İlçe <input name="ilce" value="{{ form.ilce }}"></label>
+        <label>Semt / sokak <input name="semt" value="{{ form.semt }}"></label>
+      </div>
+      <label>Açıklama <textarea name="aciklama" rows="4">{{ form.aciklama }}</textarea></label>
+    </fieldset>
+
+    <label>Fotoğraflar <span class="soluk">(zorunlu, 1-{{ en_fazla_foto }} adet)</span>
+      <input type="file" name="fotolar" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    <button class="dugme">İlanı gönder</button>
+  </form>
+</section>
+{% endblock %}

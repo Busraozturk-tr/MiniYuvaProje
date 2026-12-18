@@ -1,0 +1,20 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% block baslik %}Giriş Yap{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi form-sayfasi--dar">
+  <h1>Giriş yap</h1>
+  <nav class="giris-sekmeler" aria-label="Giriş türü">
+    <a href="{{ url_for('hesap.giris') }}" class="aktif">Üye girişi</a>
+    <a href="{{ url_for('admin.giris') }}">Admin girişi</a>
+  </nav>
+  <p class="soluk">Hesabınız yok mu? <a href="{{ url_for('hesap.kayit') }}">Üye olun</a></p>
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    <label>E-posta <input type="email" name="email" required autofocus value="{{ request.form.email }}"></label>
+    <label>Şifre <input type="password" name="sifre" required></label>
+    <button class="dugme dugme--tam">Giriş yap</button>
+  </form>
+</section>
+{% endblock %}

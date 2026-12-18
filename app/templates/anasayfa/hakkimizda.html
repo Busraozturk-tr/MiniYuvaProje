@@ -1,0 +1,27 @@
+{# Python kodu: app/bolumler/anasayfa.py  ·  Sayfaya özel stiller: static/css/bolumler/anasayfa.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/anasayfa.css') }}">{% endblock %}
+{% block baslik %}Hakkımızda{% endblock %}
+{% block icerik %}
+<section class="kap okuma">
+  <article class="metin">
+    <h1>Hakkımızda</h1>
+    <p class="okuma__ozet">Mini Yuva, barınaktaki hayvanlarla onlara sıcak bir yuva açmak isteyen insanları buluşturan
+      bir sahiplendirme platformudur.</p>
+    <h2>Neden Mini Yuva?</h2>
+    <p>Sahiplendirme, hayvanın yeni evine gitmesiyle bitmez. İlk haftalar hem hayvan hem de yeni ailesi için uyum
+      dönemidir. Bu yüzden her sahiplendirmeden sonra 4 hafta boyunca aileyle iletişimde kalıyor, haftalık
+      fotoğraflar ve kısa formlarla sürecin iyi gittiğinden emin oluyoruz.</p>
+    <h2>Neler yapıyoruz?</h2>
+    <ul>
+      <li>Barınaktaki hayvanları gerçek fotoğrafları ve sağlık bilgileriyle tanıtıyoruz.</li>
+      <li>Sahiplenme başvurularını tek tek değerlendiriyoruz.</li>
+      <li>Kaybolan ve bulunan hayvanlar için ücretsiz ilan imkânı sunuyoruz.</li>
+      <li>Bağışları, bağışçının seçtiği alana (barınak, mama, veteriner) yönlendiriyoruz.</li>
+      <li>Hayvan sahiplerinin birbirine destek olabileceği bir sohbet bölümü ve bakım rehberi sunuyoruz.</li>
+    </ul>
+    <h2>İlkemiz</h2>
+    <p>Sitemizde hayvan satışı yapılmaz ve hayvan satışına aracılık eden ilanlara izin verilmez.</p>
+  </article>
+</section>
+{% endblock %}

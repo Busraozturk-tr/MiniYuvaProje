@@ -1,0 +1,96 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}Başvuru #{{ b.id }}{% endblock %}
+{% block icerik %}
+<p class="yol"><a href="{{ url_for('admin_basvuru.liste') }}">Başvurular</a> / #{{ b.id }}</p>
+<div class="satir-arasi">
+  <h1>{{ hayvan.ad }} · {{ kullanici.ad_soyad }}{% if hayvan.barinak_adi %} <span class="soluk kucuk">({{ hayvan.barinak_adi }})</span>{% endif %}</h1>
+  {{ rozet(b.durum, 'basvuru_durum') }}
+</div>
+
+{% if kullanici.engelli %}<p class="mesaj mesaj--hata">Bu kullanıcı engelli: {{ kullanici.engel_nedeni }}</p>{% endif %}
+{% if hayvan.durum not in ['musait', 'surecte'] and b.durum in ['beklemede', 'inceleniyor'] %}
+  <p class="mesaj mesaj--uyari">Hayvanın şu anki durumu: {{ hayvan.durum | etiket('hayvan_durum') }}</p>
+{% endif %}
+
+<div class="admin-izgara">
+  <section class="kart">
+    <h2>Başvuru bilgileri</h2>
+    <dl class="ozet-listesi">
+      <div><dt>Başvuru tarihi</dt><dd>{{ b.olusturma | tarihsaat }}</dd></div>
+      <div><dt>Ev tipi</dt><dd>{{ b.ev_tipi | etiket('ev_tipi') }}</dd></div>
+      <div><dt>Ev sahibi izni</dt><dd>{{ b.ev_sahibi_izni | etiket('ev_sahibi_izni') }}</dd></div>
+      <div><dt>Evde yaşayanlar</dt><dd>{{ b.evdekiler }}</dd></div>
+      <div><dt>12 yaş altı çocuk</dt><dd>{{ 'Var' if b.cocuk_var else 'Yok' }}</dd></div>
+      <div><dt>Diğer hayvanlar</dt><dd>{{ b.diger_hayvan or '-' }}</dd></div>
+      <div><dt>Çalışma düzeni</dt><dd>{{ b.calisma_duzeni }}</dd></div>
+    </dl>
+    <h3>Deneyim</h3><p>{{ b.deneyim | satir_sonu if b.deneyim else '-' }}</p>
+    <h3>Neden sahiplenmek istiyor?</h3><p>{{ b.neden | satir_sonu }}</p>
+    {% if b.red_nedeni %}<p class="mesaj mesaj--hata">Ret gerekçesi: {{ b.red_nedeni }}</p>{% endif %}
+  </section>
+
+  <div>
+    <section class="kart">
+      <h2>Başvuran</h2>
+      <dl class="ozet-listesi">
+        <div><dt>Ad soyad</dt><dd>{% if bas_admin_mi() %}<a href="{{ url_for('admin_kullanici.detay', kullanici_id=kullanici.id) }}">{{ kullanici.ad_soyad }}</a>{% else %}{{ kullanici.ad_soyad }}{% endif %}</dd></div>
+        <div><dt>E-posta</dt><dd>{{ kullanici.email }}</dd></div>
+        <div><dt>Telefon</dt><dd>{{ kullanici.telefon or '-' }}</dd></div>
+        <div><dt>Şehir</dt><dd>{{ kullanici.sehir or '-' }}</dd></div>
+        <div><dt>Üyelik</dt><dd>{{ kullanici.olusturma | tarih }}</dd></div>
+      </dl>
+      <h3>Önceki sahiplendirmeleri</h3>
+      <ul class="sade-liste">
+        {% for s in gecmis %}<li><a href="{{ url_for('admin_takip.detay', sahiplendirme_id=s.id) }}">{{ s.hayvan_adi }}</a> {{ rozet(s.durum, 'sahiplendirme_durum') }}</li>
+        {% else %}<li class="soluk">İlk sahiplendirmesi.</li>{% endfor %}
+      </ul>
+    </section>
+
+    <section class="kart">
+      <h2>Aynı hayvana diğer başvurular</h2>
+      <ul class="sade-liste">
+        {% for r in rakipler %}<li><a href="{{ url_for('admin_basvuru.detay', basvuru_id=r.id) }}">{{ r.ad_soyad }}</a> · {{ r.olusturma | tarih }} {{ rozet(r.durum, 'basvuru_durum') }}</li>
+        {% else %}<li class="soluk">Başka başvuru yok.</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+
+{# ---------------- İŞLEMLER ---------------- #}
+<div class="admin-izgara">
+  <section class="kart">
+    <h2>Admin notu <span class="soluk kucuk">(sadece adminler görür)</span></h2>
+    <form method="post" action="{{ url_for('admin_basvuru.islem', basvuru_id=b.id) }}" class="form">
+      {{ csrf() }}<input type="hidden" name="islem" value="not">
+      <textarea name="admin_notu" rows="4">{{ b.admin_notu or '' }}</textarea>
+      <button class="dugme dugme--ikincil">Notu kaydet</button>
+    </form>
+  </section>
+
+  {% if b.durum in ['beklemede', 'inceleniyor'] %}
+    <section class="kart">
+      <h2>Karar</h2>
+      <form method="post" action="{{ url_for('admin_basvuru.islem', basvuru_id=b.id) }}" class="dugme-grubu">
+        {{ csrf() }}
+        {% if b.durum == 'beklemede' %}<button name="islem" value="inceleniyor" class="dugme dugme--ikincil">İncelemeye al</button>{% endif %}
+        <button name="islem" value="onayla" class="dugme">Onayla ve takibi başlat</button>
+      </form>
+      <p class="ipucu">Onaylandığında 4 haftalık takip başlar, hayvan "Sahiplenildi" olur ve diğer başvurular otomatik reddedilir.</p>
+
+      {# Reddetme: <details> ile açılır, JavaScript gerekmez #}
+      <details class="acilir-bolum">
+        <summary class="kirmizi">Başvuruyu reddet</summary>
+        <form method="post" action="{{ url_for('admin_basvuru.islem', basvuru_id=b.id) }}" class="form">
+          {{ csrf() }}<input type="hidden" name="islem" value="reddet">
+          {% for n in red_nedenleri %}<label class="onay"><input type="radio" name="red_nedeni" value="{{ n }}"> <span>{{ n }}</span></label>{% endfor %}
+          <label>ya da kendi gerekçeniz <input name="red_nedeni_ozel"></label>
+          <button class="dugme dugme--tehlike">Reddet ve bildir</button>
+        </form>
+      </details>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}

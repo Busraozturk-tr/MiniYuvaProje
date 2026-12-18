@@ -1,0 +1,65 @@
+{# Python kodu: app/bolumler/kayip.py  ·  Sayfaya özel stiller: static/css/bolumler/kayip.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/kayip.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}{{ ilan.baslik }}{% endblock %}
+{% block icerik %}
+<section class="kap detay">
+  <p class="yol"><a href="{{ url_for('kayip.liste') }}">Kayıp İlanları</a> / {{ ilan.baslik }}</p>
+
+  {% if ilan.durum not in ['yayinda', 'kavustu'] %}
+    <p class="mesaj mesaj--uyari">Bu ilan şu anda herkese açık değil: {{ ilan.durum | etiket('ilan_durum') }}
+      {% if ilan.red_nedeni %}· {{ ilan.red_nedeni }}{% endif %}</p>
+  {% endif %}
+
+  <div class="detay__ust">
+    <div class="galeri">
+      {% if secili %}<img src="{{ url_for('static', filename=secili.dosya) }}" alt="{{ ilan.baslik }}" class="galeri__ana">{% endif %}
+      {% if fotolar | length > 1 %}
+        <div class="galeri__kucukler">
+          {% for f in fotolar %}
+            <a href="?foto={{ f.id }}" class="{{ 'secili' if secili and f.id == secili.id }}"><img src="{{ url_for('static', filename=f.kucuk) }}" alt=""></a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="detay__bilgi">
+      <div class="detay__isim">
+        {{ rozet(ilan.tip, 'ilan_tip') }}
+        {% if ilan.durum == 'kavustu' %}{{ rozet('kavustu', 'ilan_durum') }}{% endif %}
+      </div>
+      <h1>{{ ilan.baslik }}</h1>
+      <dl class="ozellikler">
+        <div><dt>Tür</dt><dd>{{ ilan.tur | etiket('tur') }}</dd></div>
+        {% if ilan.cins %}<div><dt>Cins</dt><dd>{{ ilan.cins }}</dd></div>{% endif %}
+        {% if ilan.renk %}<div><dt>Renk</dt><dd>{{ ilan.renk }}</dd></div>{% endif %}
+        {% if ilan.cinsiyet %}<div><dt>Cinsiyet</dt><dd>{{ ilan.cinsiyet | etiket('cinsiyet') }}</dd></div>{% endif %}
+        <div><dt>{{ 'Kaybolduğu' if ilan.tip == 'kayip' else 'Bulunduğu' }} tarih</dt><dd>{{ ilan.olay_tarihi | tarih }}</dd></div>
+        <div><dt>Yer</dt><dd>{{ ilan.il }}{% if ilan.ilce %} / {{ ilan.ilce }}{% endif %}{% if ilan.semt %} / {{ ilan.semt }}{% endif %}</dd></div>
+        {% if ilan.tasma_cip %}<div><dt>Tasma / çip</dt><dd>{{ ilan.tasma_cip }}</dd></div>{% endif %}
+      </dl>
+
+      <div class="basvuru-kutu">
+        {% if sahibi_mi %}
+          {% if ilan.durum == 'onay_bekliyor' %}<p class="kucuk"><strong>İlanınız admin onayı bekliyor.</strong> Onaylanınca kayıp ilanları sayfasında görünecek.</p>{% endif %}
+          <p class="kucuk">Bu sizin ilanınız. İlanı <a href="{{ url_for('panel.ilanlarim') }}">İlanlarım</a> sayfasından yönetebilirsiniz.</p>
+        {% elif ilan.durum == 'yayinda' %}
+          <a href="{{ url_for('mesajlar.ilandan', ilan_id=ilan.id) }}" class="dugme dugme--tam">İlan sahibine mesaj gönder</a>
+          <p class="ipucu">Güvenliğiniz için iletişim site içi mesajla yapılır. İlan sahibi: {{ ilan.ad_soyad.split(' ')[0] }}</p>
+        {% endif %}
+        {% if g.kullanici and not sahibi_mi %}
+          <a href="{{ url_for('sikayet.form', tip='ilan', hedef_id=ilan.id) }}" class="kucuk soluk">Bu ilanı şikayet et</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if ilan.ozellikler or ilan.aciklama %}
+    <article class="metin">
+      {% if ilan.ozellikler %}<h2>Ayırt edici özellikler</h2><p>{{ ilan.ozellikler | satir_sonu }}</p>{% endif %}
+      {% if ilan.aciklama %}<h2>Açıklama</h2><p>{{ ilan.aciklama | satir_sonu }}</p>{% endif %}
+    </article>
+  {% endif %}
+</section>
+{% endblock %}

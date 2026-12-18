@@ -1,0 +1,38 @@
+{# Python kodu: app/bolumler/barinaklar.py  ·  Sayfaya özel stiller: static/css/bolumler/barinaklar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/barinaklar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}Barınaklar{% endblock %}
+{% block icerik %}
+<h1>Barınaklar <span class="soluk kucuk">({{ barinaklar | length }})</span></h1>
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th>Barınak</th><th>İl</th><th>Durum</th><th>Hayvan</th><th>Admin</th><th>Toplanan bağış</th><th>IBAN</th><th></th></tr></thead>
+    <tbody>
+      {% for b in barinaklar %}
+        <tr>
+          <td><strong>{{ b.ad }}</strong></td>
+          <td>{{ b.sehir or '-' }}</td>
+          <td>{{ rozet(b.durum, 'barinak_durum') }}</td>
+          <td>{{ b.hayvan_sayisi }}</td>
+          <td>{{ b.admin_sayisi }}</td>
+          <td>{{ b.bagis_toplam | para }}</td>
+          <td>{% if b.iban %}<span class="yesil">✓</span>{% else %}<span class="kirmizi kucuk">Girilmedi</span>{% endif %}</td>
+          <td class="sag"><a href="{{ url_for('admin_barinak.detay', barinak_id=b.id) }}" class="dugme dugme--kucuk dugme--ikincil">Detay</a></td>
+        </tr>
+      {% else %}<tr><td colspan="8" class="soluk">Barınak yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<details class="kart" {{ 'open' if form.ad }}>
+  <summary><strong>+ Yeni barınak ekle</strong></summary>
+  <p class="ipucu">Baş adminin eklediği barınak doğrudan aktif olur. Barınak yetkilileri kendileri de
+    <a href="{{ url_for('admin_kayit.basvuru') }}" target="_blank">başvuru sayfasından</a> başvurabilir.</p>
+  <form method="post" class="form">
+    {{ csrf() }}
+    {% include "barinak_formu.html" %}
+    <button class="dugme">Barınağı ekle</button>
+  </form>
+</details>
+{% endblock %}

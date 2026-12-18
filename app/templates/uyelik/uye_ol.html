@@ -1,0 +1,32 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import il_secimi with context %}
+{% block baslik %}Üye Ol{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi form-sayfasi--dar">
+  <h1>Üye ol</h1>
+  <p class="soluk">Zaten üye misiniz? <a href="{{ url_for('hesap.giris') }}">Giriş yapın</a></p>
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    <label>Ad soyad <input name="ad_soyad" required minlength="3" value="{{ form.ad_soyad }}"></label>
+    <label>E-posta <input type="email" name="email" required value="{{ form.email }}"></label>
+    <div class="form__ikili">
+      <label>Telefon <span class="soluk">(isteğe bağlı)</span><input name="telefon" value="{{ form.telefon }}"></label>
+      <label>Şehir {{ il_secimi('sehir', form.sehir) }}</label>
+    </div>
+    <div class="form__ikili">
+      <label>Şifre <input type="password" name="sifre" required minlength="8"></label>
+      <label>Şifre tekrar <input type="password" name="sifre_tekrar" required minlength="8"></label>
+    </div>
+    <p class="ipucu">Şifreniz en az 8 karakter olmalı.</p>
+    <label class="onay">
+      <input type="checkbox" name="kvkk" required {{ 'checked' if form.kvkk }}>
+      <span><a href="{{ url_for('anasayfa.kvkk') }}" target="_blank">KVKK aydınlatma metnini</a> okudum ve kişisel
+        verilerimin işlenmesini kabul ediyorum. Site içi mesajların, şikayet edilmesi halinde yöneticiler
+        tarafından incelenebileceğini biliyorum.</span>
+    </label>
+    <button class="dugme dugme--tam">Üye ol</button>
+  </form>
+</section>
+{% endblock %}

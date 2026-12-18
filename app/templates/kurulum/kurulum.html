@@ -1,0 +1,66 @@
+{# Python kodu: app/bolumler/kurulum.py #}
+{# Otomatik kurulum sayfası. Kurulum bitince bir daha görünmez. #}
+{% from "_makrolar.html" import flash_mesajlari with context %}
+<!DOCTYPE html>
+<html lang="tr" data-tema="{{ 'koyu' if request.cookies.get('tema') == 'koyu' else 'acik' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kurulum | {{ site_adi }}</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Nunito+Sans:opsz,wght@6..12,400;6..12,500;6..12,600;6..12,700;6..12,800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/temel.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bilesenler.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/gece.css') }}">
+</head>
+<body class="admin-giris">
+  <div class="admin-giris__kutu" style="max-width: 560px">
+    <p class="logo"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="40" height="40"><span>{{ site_adi }}</span></p>
+    <h1>Kurulum</h1>
+    {{ flash_mesajlari() }}
+
+    {% if baglanti_hatasi %}
+      <div class="kart" style="width:100%">
+        <h3>Veritabanına bağlanılamadı</h3>
+        <p class="kucuk">WAMP'ın açık ve simgesinin yeşil olduğundan emin olun. MySQL şifreniz ya da portunuz farklıysa
+          <code>config.py</code> içindeki <code>DB_SIFRE</code> / <code>DB_PORT</code> değerlerini düzeltin.</p>
+        <p class="kucuk soluk">Hata: {{ baglanti_hatasi }}</p>
+        <a href="{{ url_for('kurulum.index') }}" class="dugme dugme--ikincil">Tekrar dene</a>
+      </div>
+
+    {% elif not d.tablolar_tamam %}
+      <form method="post" class="form kart" style="width:100%">
+        {{ csrf() }}<input type="hidden" name="islem" value="tablolar">
+        <h3>1. Veritabanı tabloları</h3>
+        <p class="kucuk"><strong>{{ d.vt }}</strong> veritabanında {{ d.eksik | length }} tablo eksik.
+          Aşağıdaki buton tabloları ve başlangıç verilerini (bakım rehberi yazıları, bağış hedefleri) otomatik oluşturur.
+          Var olan verileriniz silinmez.</p>
+        {% if d.uyumsuz %}
+          <div class="mesaj mesaj--uyari kucuk">
+            Bu veritabanında Mini Yuva'ya ait olmayan, aynı isimli tablolar var:
+            <strong>{{ d.uyumsuz.keys() | join(', ') }}</strong>.
+            Silinmeyecekler; adlarının başına <code>eski_</code> eklenerek kenara alınacaklar.
+          </div>
+          <label class="onay"><input type="checkbox" name="tasi" required> <span>Bu tabloların kenara alınmasını onaylıyorum</span></label>
+        {% endif %}
+        <button class="dugme dugme--tam">Tabloları oluştur</button>
+      </form>
+
+    {% else %}
+      <form method="post" class="form kart" style="width:100%">
+        {{ csrf() }}<input type="hidden" name="islem" value="admin">
+        <p class="mesaj mesaj--basari kucuk">Tablolar hazır.</p>
+        <h3>2. Baş admin (site sahibi) hesabı oluştur</h3>
+        <label>Ad soyad <input name="ad_soyad" required minlength="3"></label>
+        <label>E-posta <input type="email" name="email" required></label>
+        <div class="form__ikili">
+          <label>Şifre <input type="password" name="sifre" required minlength="8"></label>
+          <label>Şifre tekrar <input type="password" name="sifre_tekrar" required minlength="8"></label>
+        </div>
+        <button class="dugme dugme--tam">Admin hesabını oluştur ve başla</button>
+      </form>
+    {% endif %}
+    <p class="kucuk soluk">Bu sayfa sadece ilk kurulumda görünür.</p>
+  </div>
+</body>
+</html>

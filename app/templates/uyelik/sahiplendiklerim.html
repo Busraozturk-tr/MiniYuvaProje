@@ -1,0 +1,28 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "panel_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, bos_durum with context %}
+{% block baslik %}Sahiplendiklerim{% endblock %}
+{% block panel_icerik %}
+<h1>Sahiplendiklerim</h1>
+{% if sahiplendirmeler %}
+  <div class="izgara izgara--2">
+    {% for s in sahiplendirmeler %}
+      <article class="kart hayvan-karti">
+        <div class="kart__resim"><img src="{{ url_for('static', filename=s.kapak) if s.kapak else url_for('static', filename='img/foto-yok.svg') }}" alt=""></div>
+        <div class="kart__govde">
+          <h3>{{ s.hayvan_adi }}</h3>
+          <p class="kart__bilgi">{{ s.baslangic | tarih }} · {{ rozet(s.durum, 'sahiplendirme_durum') }}</p>
+          <p class="kucuk">{{ s.tamamlanan }}/{{ s.takipler | length }} hafta yüklendi</p>
+          <div class="dugme-grubu">
+            <a href="{{ url_for('takip.ozet', sahiplendirme_id=s.id) }}" class="dugme dugme--kucuk">Takip</a>
+            {% if s.durum == 'tamamlandi' %}<a href="{{ url_for('takip.sertifika', sahiplendirme_id=s.id) }}" class="dugme dugme--kucuk dugme--ikincil">Sertifika</a>{% endif %}
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  {{ bos_durum('Henüz sahiplendiğiniz bir dost yok.', url_for('hayvanlar.liste'), 'Yuva arayanları gör') }}
+{% endif %}
+{% endblock %}

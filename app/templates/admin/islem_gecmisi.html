@@ -1,0 +1,42 @@
+{# Python kodu: app/bolumler/admin.py  ·  Sayfaya özel stiller: static/css/bolumler/admin.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/admin.css') }}">{% endblock %}
+{% from "_makrolar.html" import sayfalama with context %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}İşlem Geçmişi{% endblock %}
+{% block icerik %}
+<h1>İşlem geçmişi <span class="soluk kucuk">({{ sayfa.toplam }})</span></h1>
+<p class="soluk">Baş admin ve barınak adminlerinin yaptığı ekleme, güncelleme, silme ve onay işlemleri burada kayıt altındadır.</p>
+<form method="get" class="filtre-satiri">
+  <select name="barinak">
+    <option value="">Tüm barınaklar</option>
+    {% for b in barinaklar %}<option value="{{ b.id }}" {{ 'selected' if secim.barinak == b.id | string }}>{{ b.ad }}</option>{% endfor %}
+  </select>
+  <select name="admin">
+    <option value="">Tüm adminler</option>
+    {% for a in adminler %}<option value="{{ a.id }}" {{ 'selected' if secim.admin == a.id | string }}>{{ a.ad_soyad }} ({{ a.rol | etiket('rol') }})</option>{% endfor %}
+  </select>
+  <select name="tur">
+    <option value="">Tüm işlemler</option>
+    {% for kod, ad in secenekler('islem_tur') %}<option value="{{ kod }}" {{ 'selected' if secim.tur == kod }}>{{ ad }}</option>{% endfor %}
+  </select>
+  <input type="date" name="baslangic" value="{{ secim.baslangic }}" aria-label="Başlangıç">
+  <input type="date" name="bitis" value="{{ secim.bitis }}" aria-label="Bitiş">
+  <button class="dugme dugme--ikincil">Filtrele</button>
+</form>
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th>Tarih</th><th>Kim</th><th>Barınak</th><th>Tür</th><th>İşlem</th><th>Detay</th></tr></thead>
+    <tbody>
+      {% for l in sayfa.kayitlar %}
+        <tr><td class="kucuk">{{ l.olusturma | tarihsaat }}</td>
+          <td>{{ l.ad_soyad or 'Sistem' }}{% if l.rol %}<br><span class="kucuk soluk">{{ l.rol | etiket('rol') }}</span>{% endif %}</td>
+          <td class="kucuk">{{ l.barinak_adi or '-' }}</td>
+          <td>{{ rozet(l.tur or 'diger', 'islem_tur') }}</td>
+          <td>{{ l.islem }}</td><td class="soluk">{{ l.detay }}</td></tr>
+      {% else %}<tr><td colspan="6" class="soluk">Kayıt yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ sayfalama(sayfa) }}
+{% endblock %}

@@ -1,0 +1,117 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet with context %}
+{% block baslik %}{{ hayvan.ad }}{% endblock %}
+{% block icerik %}
+<section class="kap detay">
+  <p class="yol"><a href="{{ url_for('hayvanlar.liste') }}">Sahiplen</a> / {{ hayvan.ad }}</p>
+
+  <div class="detay__ust">
+    {# --- Galeri: küçük resme tıklayınca sayfa ?foto=ID ile yenilenir (JS yok) --- #}
+    <div class="galeri">
+      {% if secili %}
+        <img src="{{ url_for('static', filename=secili.dosya) }}" alt="{{ hayvan.ad }}" class="galeri__ana">
+      {% else %}
+        <img src="{{ url_for('static', filename='img/foto-yok.svg') }}" alt="" class="galeri__ana">
+      {% endif %}
+      {% if fotolar | length > 1 %}
+        <div class="galeri__kucukler">
+          {% for f in fotolar %}
+            <a href="?foto={{ f.id }}" class="{{ 'secili' if secili and f.id == secili.id }}">
+              <img src="{{ url_for('static', filename=f.kucuk) }}" alt="" loading="lazy"></a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {# --- Bilgi kutusu --- #}
+    <div class="detay__bilgi">
+      <div class="detay__isim">
+        <h1>{{ hayvan.ad }}</h1>
+        {{ rozet(hayvan.durum, 'hayvan_durum') }}
+      </div>
+      <p class="soluk">{{ hayvan.tur | etiket('tur') }}{% if hayvan.cins %} · {{ hayvan.cins }}{% endif %}</p>
+
+      {# --- Hayvanın bulunduğu barınak --- #}
+      {% if hayvan.barinak_adi %}
+        <div class="barinak-kutu">
+          <span class="barinak-kutu__ikon" aria-hidden="true">🏠</span>
+          <div>
+            <span class="kucuk soluk">Bulunduğu barınak</span>
+            <a href="{{ url_for('hayvanlar.liste', barinak=hayvan.barinak_id) }}"><strong>{{ hayvan.barinak_adi }}</strong></a>
+            {% if hayvan.barinak_sehir %}<span class="soluk"> · {{ hayvan.barinak_sehir }}</span>{% endif %}
+            {% if hayvan.barinak_telefon %}<br><span class="kucuk">☎ {{ hayvan.barinak_telefon }}</span>{% endif %}
+            {% if hayvan.barinak_durum == 'aktif' %}<br><a href="{{ url_for('bagis.index', barinak=hayvan.barinak_id) }}" class="kucuk">Bu barınağa bağış yap →</a>{% endif %}
+          </div>
+        </div>
+      {% endif %}
+
+      <dl class="ozellikler">
+        <div><dt>Cinsiyet</dt><dd>{{ hayvan.cinsiyet | etiket('cinsiyet') }}</dd></div>
+        <div><dt>Yaş</dt><dd>{{ hayvan.yas_ay | yas }}</dd></div>
+        {% if hayvan.boyut %}<div><dt>Boyut</dt><dd>{{ hayvan.boyut | etiket('boyut') }}</dd></div>{% endif %}
+        {% if hayvan.renk %}<div><dt>Renk</dt><dd>{{ hayvan.renk }}</dd></div>{% endif %}
+        {% if hayvan.enerji %}<div><dt>Enerji</dt><dd>{{ hayvan.enerji | etiket('seviye') }}</dd></div>{% endif %}
+        {% if hayvan.cocuk_uyumu %}<div><dt>Çocuklarla</dt><dd>{{ hayvan.cocuk_uyumu | etiket('uyum') }}</dd></div>{% endif %}
+        {% if hayvan.hayvan_uyumu %}<div><dt>Diğer hayvanlarla</dt><dd>{{ hayvan.hayvan_uyumu | etiket('uyum') }}</dd></div>{% endif %}
+        <div><dt>Barınakta</dt><dd>{{ hayvan.barinaga_gelis | gun_farki }} gündür</dd></div>
+        {% if hayvan.barinak_adi %}<div><dt>Barınak</dt><dd>{{ hayvan.barinak_adi }}</dd></div>{% endif %}
+      </dl>
+
+      <ul class="saglik-ozet">
+        <li class="{{ 'evet' if hayvan.asili else 'hayir' }}">{{ 'Aşıları yapıldı' if hayvan.asili else 'Aşıları eksik' }}</li>
+        <li class="{{ 'evet' if hayvan.kisir else 'hayir' }}">{{ 'Kısırlaştırıldı' if hayvan.kisir else 'Kısırlaştırılmadı' }}</li>
+        <li class="{{ 'evet' if hayvan.cip else 'hayir' }}">{{ 'Çipli' if hayvan.cip else 'Çip yok' }}</li>
+      </ul>
+
+      {# --- Başvuru alanı --- #}
+      <div class="basvuru-kutu">
+        {% if benim_basvurum and benim_basvurum.durum in ['beklemede', 'inceleniyor', 'onaylandi'] %}
+          <p>Başvurunuzun durumu: {{ rozet(benim_basvurum.durum, 'basvuru_durum') }}</p>
+          <a href="{{ url_for('panel.basvurularim') }}" class="dugme dugme--ikincil dugme--tam">Başvurularıma git</a>
+        {% elif hayvan.durum in ['musait', 'surecte'] %}
+          <a href="{{ url_for('basvuru.form', hayvan_id=hayvan.id) }}" class="dugme dugme--tam">{{ hayvan.ad }} için başvur</a>
+          {% if bekleyen_basvuru %}<p class="ipucu">Bu dost için değerlendirmede {{ bekleyen_basvuru }} başvuru var.</p>{% endif %}
+        {% elif hayvan.durum == 'sahiplenildi' %}
+          <p>{{ hayvan.ad }} yeni yuvasını buldu.</p>
+        {% endif %}
+        {% if g.kullanici %}
+          <form method="post" action="{{ url_for('hayvanlar.favori', hayvan_id=hayvan.id) }}">
+            {{ csrf() }}
+            <button class="dugme dugme--cizgi dugme--tam">{{ '♥ Favorilerden çıkar' if favori else '♡ Favorilere ekle' }}</button>
+          </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="detay__alt">
+    <article class="metin">
+      <h2>{{ hayvan.ad }} hakkında</h2>
+      {{ hayvan.aciklama | satir_sonu if hayvan.aciklama else 'Açıklama eklenmemiş.' }}
+      {% if hayvan.saglik_notu %}
+        <h3>Sağlık notu</h3>
+        <p>{{ hayvan.saglik_notu | satir_sonu }}</p>
+      {% endif %}
+    </article>
+
+    <aside class="kart">
+      <h3>Sağlık kayıtları</h3>
+      {% if saglik %}
+        <ul class="zaman-cizgisi">
+          {% for s in saglik %}
+            <li>
+              <strong>{{ s.baslik }}</strong>
+              <span class="soluk">{{ s.tur | etiket('saglik_tur') }} · {{ s.tarih | tarih }}</span>
+              {% if s.sonraki_tarih %}<span class="kucuk">Sonraki: {{ s.sonraki_tarih | tarih }}</span>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="soluk">Henüz kayıt girilmemiş.</p>
+      {% endif %}
+    </aside>
+  </div>
+</section>
+{% endblock %}

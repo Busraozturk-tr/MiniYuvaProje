@@ -1,0 +1,141 @@
+{# Python kodu: app/bolumler/bagis.py > index()  ·  Sayfaya özel stiller: static/css/bolumler/bagis.css
+   1. ADIM: barınak, tutar, tek seferlik / aylık, ne için, ad ve e-posta. "Devam et" ile kart adımına geçilir. #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bagis.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, bos_durum with context %}
+{% from "bagis/_adimlar.html" import adimlar %}
+{% block baslik %}Bağış Yap{% endblock %}
+{% block icerik %}
+<section class="sayfa-basi">
+  <div class="kap">
+    <h1>Bağış yap</h1>
+    <p class="soluk">Barınaktaki dostlarımızın mama, veteriner ve barınma ihtiyaçlarına kartınızla birkaç adımda destek olun.</p>
+  </div>
+</section>
+
+<section class="kap bagis-duzeni">
+  <div>
+    {{ adimlar(1) }}
+    {% if not barinaklar %}
+      {{ bos_durum('Şu anda bağış kabul eden bir barınak yok.') }}
+    {% else %}
+
+    {# ---------- BARINAK SEÇİMİ (bağlantılarla, JavaScript yok) ---------- #}
+    <div class="kart">
+      <h2 class="adim-baslik">Hangi barınağa bağış yapmak istersiniz?</h2>
+      <div class="barinak-secimi">
+        {% for b in barinaklar %}
+          <a href="{{ url_for('bagis.index', barinak=b.id) }}#tutar"
+             class="barinak-secenek {{ 'secili' if barinak and barinak.id == b.id }}">
+            <strong>{{ b.ad }}</strong>
+            <span class="kucuk soluk">{{ b.sehir or '' }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if barinak %}
+      <form method="post" class="form kart" id="tutar">
+        {{ csrf() }}<input type="hidden" name="barinak_id" value="{{ barinak.id }}">
+        <h2 class="adim-baslik">Ne kadar bağış yapmak istersiniz?</h2>
+
+        {% if secili_ihtiyac %}
+          <div class="secili-ihtiyac">
+            <input type="hidden" name="ihtiyac_id" value="{{ secili_ihtiyac.id }}">
+            <span>Bu bağış şu ihtiyaç için: <strong>{{ secili_ihtiyac.baslik }}</strong>
+              {% if secili_ihtiyac.aciklama %}<span class="kucuk soluk">· {{ secili_ihtiyac.aciklama }}</span>{% endif %}</span>
+            <a href="{{ url_for('bagis.index', barinak=barinak.id) }}#tutar" class="kucuk">Kaldır</a>
+          </div>
+        {% endif %}
+
+        {# Hazır tutarlar: radyo düğmeleri kutu gibi görünür (CSS), "Diğer" kutusu yazılırsa o geçerli olur #}
+        <fieldset>
+          <legend>Bağış tutarı</legend>
+          <div class="tutar-kutulari">
+            {% for t in tutarlar %}
+              <label><input type="radio" name="tutar" value="{{ t }}" {{ 'checked' if form.tutar | string == t | string }}><span>{{ t | para }}</span></label>
+            {% endfor %}
+            <label class="tutar-diger"><span>Diğer</span>
+              <input type="number" name="diger_tutar" min="10" max="1000000" step="1" inputmode="numeric"
+                     value="{{ form.diger_tutar or '' }}" placeholder="₺" aria-label="Başka bir tutar (₺)"></label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Bağış sıklığı</legend>
+          <div class="siklik-secimi">
+            <label><input type="radio" name="siklik" value="tek" {{ 'checked' if form.siklik != 'aylik' }}><span>Tek seferlik</span></label>
+            <label><input type="radio" name="siklik" value="aylik" {{ 'checked' if form.siklik == 'aylik' }}><span>Aylık düzenli</span></label>
+          </div>
+        </fieldset>
+
+        <label>Bağışınız ne için?
+          <select name="kategori" required>
+            <option value="">Seçin</option>
+            {% for d in durumlar %}<option value="{{ d.kod }}" {{ 'selected' if form.kategori == d.kod }}>{{ d.ad }}</option>{% endfor %}
+          </select></label>
+
+        <div class="form__ikili">
+          <label>Ad soyad <input name="ad" required minlength="3" maxlength="100" value="{{ form.ad or '' }}" autocomplete="name"></label>
+          <label>E-posta <span class="soluk">(bağış makbuzu için)</span>
+            <input type="email" name="email" required maxlength="150" value="{{ form.email or '' }}" autocomplete="email"></label>
+        </div>
+        <label>Barınağa mesajınız <span class="soluk">(isteğe bağlı)</span>
+          <input name="mesaj" maxlength="255" value="{{ form.mesaj or '' }}"></label>
+        <label class="onay"><input type="checkbox" name="anonim" {{ 'checked' if form.anonim }}>
+          <span>Adım "son bağışlar" listesinde görünmesin (anonim)</span></label>
+
+        <button class="dugme dugme--tam">Devam et →</button>
+        <p class="ipucu orta">🔒 Sonraki adımda kart bilgilerinizi gireceksiniz.</p>
+      </form>
+    {% else %}
+      <p class="mesaj mesaj--bilgi">Bağış yapmak için yukarıdan bir barınak seçin.</p>
+    {% endif %}
+    {% endif %}
+  </div>
+
+  <aside>
+    <div class="kart">
+      <h3>Bu ayın hedefleri</h3>
+      {% for d in durumlar %}
+        <div class="hedef-satir">
+          <div class="satir-arasi kucuk"><strong>{{ d.ad }}</strong><span>{{ d.toplanan | para }} / {{ d.hedef | para }}</span></div>
+          <span class="cubuk cubuk--ince"><span style="width: {{ d.yuzde }}%"></span></span>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="kart">
+      <h3>{{ barinak.ad ~ ' ihtiyaçları' if barinak else 'Acil ihtiyaçlar' }}</h3>
+      <p class="ipucu">Bir ihtiyaca tıklayın, bağış o ihtiyaç için hazırlansın.</p>
+      {% if ihtiyaclar %}
+        <ul class="ihtiyac-listesi">
+          {% for i in ihtiyaclar %}
+            <li>
+              <a href="{{ url_for('bagis.index', barinak=i.barinak_id, ihtiyac=i.id) }}#tutar"
+                 class="ihtiyac-baglanti {{ 'secili' if secili_ihtiyac and secili_ihtiyac.id == i.id }}">
+                <span class="ihtiyac-baglanti__metin"><strong>{{ i.baslik }}</strong>
+                  {% if i.aciklama %}<span class="kucuk soluk">{{ i.aciklama }}</span>{% endif %}
+                  {% if not barinak %}<span class="kucuk soluk">🏠 {{ i.barinak_adi }}</span>{% endif %}
+                  <span class="kucuk ihtiyac-baglanti__eylem">Bu ihtiyaç için bağış yap →</span></span>
+                {{ rozet(i.oncelik, 'oncelik') }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}<p class="soluk">Şu an listelenen bir ihtiyaç yok.</p>{% endif %}
+    </div>
+    {% if son_bagislar %}
+      <div class="kart">
+        <h3>Son bağışlar</h3>
+        <ul class="sade-liste">
+          {% for b in son_bagislar %}
+            <li><strong>{{ 'Anonim' if b.anonim else b.ad }}</strong> · {{ b.kategori | etiket('bagis_kategori') }}
+              {% if b.barinak_adi %}<span class="kucuk soluk">→ {{ b.barinak_adi }}</span>{% endif %}
+              {% if b.mesaj %}<span class="kucuk soluk">"{{ b.mesaj }}"</span>{% endif %}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </aside>
+</section>
+{% endblock %}

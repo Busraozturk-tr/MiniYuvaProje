@@ -1,0 +1,46 @@
+{# Python kodu: app/bolumler/forum.py  ·  Sayfaya özel stiller: static/css/bolumler/forum.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/forum.css') }}">{% endblock %}
+{% block baslik %}Şikayetler{% endblock %}
+{% block icerik %}
+<h1>Şikayetler</h1>
+<nav class="sekmeler">
+  <a href="?durum=acik" class="{{ 'aktif' if durum == 'acik' }}">Açık</a>
+  <a href="?durum=kapandi" class="{{ 'aktif' if durum == 'kapandi' }}">Kapanan</a>
+</nav>
+{% for s in sikayetler %}
+  <article class="kart sikayet">
+    <header class="satir-arasi">
+      <span><span class="rozet rozet--mavi">{{ s.hedef_tip | etiket('sikayet_tip') }}</span> <strong>{{ s.neden }}</strong></span>
+      <span class="kucuk soluk">{{ s.sikayet_eden }} · {{ s.olusturma | tarihsaat }}</span>
+    </header>
+    {% if s.hedef %}
+      <blockquote>
+        {% if s.baslik %}<strong>{{ s.baslik }}</strong><br>{% endif %}
+        {{ s.metin | truncate(400) }}
+        <footer class="kucuk soluk">Yazan:
+          {% if s.yazan %}<a href="{{ url_for('admin_kullanici.detay', kullanici_id=s.yazan.id) }}">{{ s.yazan.ad_soyad }}</a>{% if s.yazan.engelli %} (engelli){% endif %}{% endif %}
+          {% if s.hedef_tip == 'konu' %} · <a href="{{ url_for('forum.konu', konu_id=s.hedef.id) }}" target="_blank">konuyu aç</a>
+          {% elif s.hedef_tip == 'yorum' %} · <a href="{{ url_for('forum.konu', konu_id=s.hedef.konu_id) }}" target="_blank">konuyu aç</a>
+          {% elif s.hedef_tip == 'ilan' %} · <a href="{{ url_for('kayip.detay', ilan_id=s.hedef.id) }}" target="_blank">ilanı aç</a>{% endif %}
+        </footer>
+      </blockquote>
+      {% if s.durum == 'acik' %}
+        <form method="post" action="{{ url_for('admin_forum.sikayet_islem', sikayet_id=s.id) }}" class="dugme-grubu">
+          {{ csrf() }}
+          <button name="islem" value="kapat" class="dugme dugme--kucuk dugme--ikincil">Sorun yok, kapat</button>
+          <button name="islem" value="icerik_sil" class="dugme dugme--kucuk dugme--cizgi">İçeriği sil</button>
+          <button name="islem" value="sil_engelle" class="dugme dugme--kucuk dugme--tehlike">Sil ve yazanı engelle</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <p class="soluk">İçerik zaten silinmiş.</p>
+      {% if s.durum == 'acik' %}
+        <form method="post" action="{{ url_for('admin_forum.sikayet_islem', sikayet_id=s.id) }}">{{ csrf() }}<button name="islem" value="kapat" class="dugme dugme--kucuk dugme--ikincil">Kapat</button></form>
+      {% endif %}
+    {% endif %}
+  </article>
+{% else %}
+  <p class="soluk">Şikayet yok.</p>
+{% endfor %}
+{% endblock %}

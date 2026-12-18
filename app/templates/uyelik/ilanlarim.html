@@ -1,0 +1,45 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "panel_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, bos_durum with context %}
+{% block baslik %}İlanlarım{% endblock %}
+{% block panel_icerik %}
+<div class="sayfa-baslik-satir">
+  <h1>İlanlarım</h1>
+  <a href="{{ url_for('kayip.yeni') }}" class="dugme">Yeni ilan</a>
+</div>
+{% if ilanlar %}
+  <div class="tablo-kap kart">
+    <table class="tablo">
+      <thead><tr><th>İlan</th><th>Tarih</th><th>Durum</th><th>İşlemler</th></tr></thead>
+      <tbody>
+        {% for i in ilanlar %}
+          <tr>
+            <td>{{ rozet(i.tip, 'ilan_tip') }} <a href="{{ url_for('kayip.detay', ilan_id=i.id) }}">{{ i.baslik }}</a></td>
+            <td>{{ i.olusturma | tarih }}</td>
+            <td>{{ rozet(i.durum, 'ilan_durum') }}
+              {% if i.red_nedeni and i.durum == 'reddedildi' %}<div class="kucuk soluk">{{ i.red_nedeni }}</div>{% endif %}</td>
+            <td>
+              <form method="post" action="{{ url_for('kayip.durum', ilan_id=i.id) }}" class="dugme-grubu">
+                {{ csrf() }}
+                {% if i.durum == 'yayinda' %}
+                  <button name="islem" value="kavustu" class="dugme dugme--kucuk">Kavuştu</button>
+                  <button name="islem" value="yenile" class="dugme dugme--kucuk dugme--ikincil">Yenile</button>
+                {% elif i.durum == 'arsiv' %}
+                  <button name="islem" value="yenile" class="dugme dugme--kucuk dugme--ikincil">Tekrar onaya gönder</button>
+                {% endif %}
+                {% if i.durum in ['yayinda', 'onay_bekliyor'] %}
+                  <button name="islem" value="kaldir" class="link-dugme kucuk kirmizi">Yayından kaldır</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="kucuk soluk">Yayındaki ilanlar 60 gün boyunca güncellenmezse arşive düşer. "Yenile" ile süreyi uzatabilirsiniz. Yeni ilanlar admin onayından sonra yayınlanır.</p>
+{% else %}
+  {{ bos_durum('Henüz ilanınız yok.', url_for('kayip.yeni'), 'İlan ver') }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,102 @@
+{# Python kodu: app/bolumler/admin.py  ·  Sayfaya özel stiller: static/css/bolumler/admin.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/admin.css') }}">{% endblock %}
+{% block baslik %}Özet{% endblock %}
+{% block icerik %}
+<h1>Özet{% if barinak %} <span class="soluk kucuk">· {{ barinak.ad }}</span>{% endif %}</h1>
+
+{% if bas_admin_mi() and bekleyen_admin %}
+  <p class="mesaj mesaj--uyari"><strong>{{ bekleyen_admin }}</strong> barınak admini başvurusu onayınızı bekliyor.
+    <a href="{{ url_for('admin_onay.liste') }}">Başvurulara git →</a></p>
+{% endif %}
+
+{# --- Sayı kartları: tıklanınca ilgili listeye gider --- #}
+<div class="sayi-kartlari">
+  <a href="{{ url_for('admin_hayvan.liste') }}" class="sayi-karti"><strong>{{ sayilar.musait }}</strong><span>Yuva arayan hayvan</span></a>
+  <a href="{{ url_for('admin_basvuru.liste') }}" class="sayi-karti {{ 'sayi-karti--dikkat' if sayilar.bekleyen_basvuru }}"><strong>{{ sayilar.bekleyen_basvuru }}</strong><span>Bekleyen başvuru</span></a>
+  <a href="{{ url_for('admin_takip.liste') }}" class="sayi-karti"><strong>{{ sayilar.aktif_takip }}</strong><span>Aktif takip</span></a>
+  <a href="{{ url_for('admin_takip.liste') }}" class="sayi-karti {{ 'sayi-karti--dikkat' if sayilar.degerlendirilecek }}"><strong>{{ sayilar.degerlendirilecek }}</strong><span>Değerlendirilecek yükleme</span></a>
+  <a href="#gecikenler" class="sayi-karti {{ 'sayi-karti--uyari' if sayilar.geciken }}"><strong>{{ sayilar.geciken }}</strong><span>Geciken takip</span></a>
+  <a href="{{ url_for('admin_bagis.liste') }}" class="sayi-karti"><strong>{{ sayilar.bu_ay_bagis | para }}</strong><span>Bu ayki bağış</span></a>
+  {% if bas_admin_mi() %}
+  <a href="{{ url_for('admin_barinak.liste') }}" class="sayi-karti"><strong>{{ sayilar.barinak }}</strong><span>Aktif barınak</span></a>
+  <a href="{{ url_for('admin_kayip.liste') }}" class="sayi-karti {{ 'sayi-karti--dikkat' if sayilar.onay_ilan }}"><strong>{{ sayilar.onay_ilan }}</strong><span>Onay bekleyen kayıp ilanı</span></a>
+  <a href="{{ url_for('admin_forum.sikayetler') }}" class="sayi-karti {{ 'sayi-karti--uyari' if sayilar.sikayet }}"><strong>{{ sayilar.sikayet }}</strong><span>Açık şikayet</span></a>
+  <a href="{{ url_for('admin_gy.gonullu') }}" class="sayi-karti"><strong>{{ sayilar.gonullu }}</strong><span>Bekleyen gönüllü / geçici yuva</span></a>
+  {% endif %}
+  <div class="sayi-karti"><strong>{{ sayilar.toplam_sahiplenen }}</strong><span>Toplam sahiplendirme</span></div>
+</div>
+
+<div class="admin-izgara">
+  {# --- Bağış hedefleri (CSS çubuk grafik) --- #}
+  <section class="kart">
+    <h2>{{ 'Bu ayın bağış hedefleri' if bas_admin_mi() else 'Bu ay barınağınıza gelen bağışlar' }}</h2>
+    {% for d in bagis %}
+      <div class="yatay-cubuk">
+        <div class="yatay-cubuk__ust"><span>{{ d.ad }}</span><span>{{ d.toplanan | para }}{% if bas_admin_mi() %} / {{ d.hedef | para }}{% endif %}</span></div>
+        {% if bas_admin_mi() %}<div class="cubuk"><span style="width: {{ d.yuzde }}%"></span></div>{% endif %}
+      </div>
+    {% endfor %}
+  </section>
+
+  {# --- Son 6 ay sahiplendirme (CSS sütun grafik) --- #}
+  <section class="kart">
+    <h2>Son 6 ay sahiplendirme</h2>
+    <div class="sutun-grafik">
+      {% for a in aylar %}
+        <div class="sutun-grafik__sutun">
+          <span class="sutun-grafik__deger">{{ a.sayi }}</span>
+          <span class="sutun-grafik__cubuk" style="height: {{ [a.yuzde, 2] | max }}%"></span>
+          <span class="sutun-grafik__ad">{{ a.ad }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {# --- Yaklaşan aşı / kontroller --- #}
+  <section class="kart">
+    <h2>Yaklaşan aşı ve kontroller <span class="soluk kucuk">(14 gün)</span></h2>
+    {% if asilar %}
+      <ul class="sade-liste">
+        {% for a in asilar %}
+          <li class="satir-arasi">
+            <span><a href="{{ url_for('admin_hayvan.duzenle', hayvan_id=a.hayvan_id) }}#saglik"><strong>{{ a.hayvan_adi }}</strong></a> · {{ a.baslik }}
+              <span class="kucuk {{ 'kirmizi' if a.sonraki_tarih | gun_farki > 0 else 'soluk' }}">{{ a.sonraki_tarih | tarih }}</span></span>
+            <form method="post" action="{{ url_for('admin_hayvan.saglik_yapildi', kayit_id=a.id) }}">
+              {{ csrf() }}<input type="hidden" name="geri" value="{{ request.path }}">
+              <button class="dugme dugme--kucuk dugme--ikincil">Yapıldı</button></form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="soluk">Yaklaşan kayıt yok.</p>{% endif %}
+  </section>
+
+  {# --- Geciken takipler --- #}
+  <section class="kart" id="gecikenler">
+    <div class="satir-arasi">
+      <h2>Geciken takipler</h2>
+      {% if gecikenler %}
+        <form method="post" action="{{ url_for('admin_takip.hatirlat_hepsi') }}">{{ csrf() }}<button class="dugme dugme--kucuk">Hepsine hatırlat</button></form>
+      {% endif %}
+    </div>
+    {% if gecikenler %}
+      <ul class="sade-liste">
+        {% for t in gecikenler %}
+          <li><a href="{{ url_for('admin_takip.detay', sahiplendirme_id=t.sid) }}"><strong>{{ t.hayvan_adi }}</strong></a>
+            · {{ t.ad_soyad }} · {{ t.hafta }}. hafta <span class="kucuk kirmizi">{{ t.son_tarih | gun_farki }} gün gecikti</span>
+            {% if t.hatirlatma %}<span class="kucuk soluk">· son hatırlatma {{ t.hatirlatma | tarih }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="soluk">Geciken takip yok.</p>{% endif %}
+  </section>
+</div>
+
+<section class="kart">
+  <div class="satir-arasi"><h2>Son işlemler</h2>{% if bas_admin_mi() %}<a href="{{ url_for('admin.loglar') }}" class="ok-link">Tümü →</a>{% endif %}</div>
+  <ul class="sade-liste">
+    {% for l in loglar %}
+      <li><span class="kucuk soluk">{{ l.olusturma | tarihsaat }}</span> · <strong>{{ l.ad_soyad or 'Sistem' }}</strong> · {{ l.islem }} <span class="soluk">{{ l.detay }}</span></li>
+    {% else %}<li class="soluk">Henüz işlem yok.</li>{% endfor %}
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+/* bakim.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+/* ===== HTML_BAKIM_REHBERI ===== */
+/* ---------- 12. TÜR VE IRK SAYFALARI ---------- */
+.tur-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+.tur-kart { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--kum); border-radius: 17px; overflow: hidden; text-decoration: none; color: inherit; transition: transform .3s, box-shadow .3s; }
+.tur-kart:hover { transform: translateY(-4px); box-shadow: 0 14px 30px rgba(80, 50, 60, .1); }
+.tur-kart__foto { display: block; aspect-ratio: 4 / 3; overflow: hidden; background: var(--pudra); }
+.tur-kart__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.tur-kart:hover .tur-kart__foto img { transform: scale(1.05); }
+
+/* ===== HTML_TUR_SAYFASI ===== */
+/* ---------- 12. TÜR VE IRK SAYFALARI ---------- */
+.tik-liste, .carpi-liste { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; color: #716b72; font-size: 14.5px; line-height: 1.7; }
+.tik-liste li, .carpi-liste li { position: relative; padding-left: 26px; }
+.tik-liste li::before { content: "✓"; position: absolute; left: 0; color: var(--ana); font-weight: 800; }
+.carpi-liste li::before { content: "×"; position: absolute; left: 2px; color: #b4673a; font-weight: 800; font-size: 18px; line-height: 1.4; }
+
+/* ---------- 15. TÜR SAYFASI ÜST KAPAĞI (arka planda fotoğraf) ---------- */
+.tur-kapak { position: relative; border-radius: 21px; overflow: hidden; background: var(--kapak); min-height: 330px; display: flex; align-items: center; margin-bottom: 22px; animation: yuksel .55s ease both; }
+.tur-kapak--fotolu { background: var(--kapak-foto) right center / cover no-repeat; }
+.tur-kapak--fotolu::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(251, 241, 243, .97) 0%, rgba(251, 241, 243, .9) 40%, rgba(251, 241, 243, .25) 72%, rgba(251, 241, 243, 0) 100%); }
+.tur-kapak__dugmeler { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+@media (max-width: 800px) {
+  .tur-kapak { min-height: 0; align-items: flex-end; padding-top: 170px; background-position: right top; background-size: auto 190px; }
+  .tur-kapak--fotolu::before { background: linear-gradient(180deg, rgba(251, 241, 243, 0) 0, rgba(251, 241, 243, .96) 190px); }
+}
+.sayfa-ici { position: sticky; top: 76px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; background: rgba(251, 248, 245, .94); backdrop-filter: blur(6px); padding: 10px 0; margin-bottom: 6px; }
+.sayfa-ici a { flex-shrink: 0; padding: 8px 15px; border-radius: 30px; background: #fff; border: 1px solid var(--kum); color: #655d65; font-size: 13.5px; font-weight: 700; text-decoration: none; transition: background .25s, color .25s; }
+.sayfa-ici a:hover { background: var(--ana-acik); color: var(--ana); border-color: var(--ana-acik); }
+
+/* ---------- 16. IRKLARIN FARKLARI TABLOSU ---------- */
+.karsilastirma td { font-size: 13.5px; color: #615960; }
+.bosluksuz { white-space: nowrap; }
+
+/* ===== HTML_IRK_SAYFASI ===== */
+/* ---------- 12. TÜR VE IRK SAYFALARI ---------- */
+.foto-yok--buyuk { font-size: 110px; }
+
+/* ---------- 13. IRK SAYFASI: ÜSTTE FOTOĞRAF ---------- */
+.irk-ust { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 34px; align-items: center; background: var(--kapak); border-radius: 21px; padding: 14px; margin-bottom: 34px; animation: yuksel .55s ease both; }
+.irk-ust__metin { padding: 14px 20px 14px 0; }
+.irk-ust__metin h1 { font-size: 38px; margin: 4px 0 8px; }
+.irk-bilgi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 0; }
+.irk-bilgi div { background: #fff; border-radius: 12px; padding: 11px 14px; }
+.irk-bilgi dt { font-size: 11.5px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: #aa9aa2; }
+.irk-bilgi dd { margin: 3px 0 0; font-size: 14px; font-weight: 700; color: #4d434a; line-height: 1.5; }
+@media (max-width: 900px) {
+  .irk-ust { grid-template-columns: 1fr; gap: 10px; }
+  .irk-ust__metin { padding: 8px 10px 12px; }
+  .irk-ust__metin h1 { font-size: 30px; }
+}
+@media (max-width: 480px) {
+  .irk-bilgi { grid-template-columns: 1fr; }
+}
+
+/* ---------- 14. FOTOĞRAF BÜYÜTME KUTUSU (CSS :target ile, JavaScript yok) ---------- */
+.isik-kutusu { position: fixed; inset: 0; z-index: 200; display: none; align-items: center; justify-content: center; padding: 30px; }
+.isik-kutusu:target { display: flex; animation: belir .25s ease both; }
+.isik-kutusu__arka { position: absolute; inset: 0; background: rgba(40, 28, 34, .82); cursor: zoom-out; }
+.isik-kutusu figure { position: relative; margin: 0; max-width: min(1100px, 100%); animation: yakinlas .3s ease both; }
+.isik-kutusu img { display: block; max-width: 100%; max-height: calc(100vh - 110px); border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .35); }
+.isik-kutusu figcaption { color: #fff; text-align: center; margin-top: 12px; font-family: var(--font-baslik); font-size: 18px; }
+.isik-kutusu__kapat { position: absolute; top: 18px; right: 22px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #fff; color: var(--ana); font-size: 28px; line-height: 1; text-decoration: none; transition: transform .25s; }
+.isik-kutusu__kapat:hover { transform: rotate(90deg); }
+
+/* ---------- 18. IRK SAYFASI BİLGİ KUTULARI ---------- */
+.irk-bilgi__genis { grid-column: 1 / -1; }
+.irk-bilgi__dikkat { background: var(--terracotta-acik) !important; }
+.irk-bilgi__dikkat dt { color: #b08060; }
+.irk-ust { grid-template-areas: "foto metin" "kaynak metin"; grid-template-rows: auto auto; }
+.irk-ust__metin { grid-area: metin; }
+@media (max-width: 900px) {
+  .irk-ust { grid-template-areas: "foto" "kaynak" "metin"; }
+}
+.isik-kutusu figcaption small { display: block; font-family: var(--font-govde); font-size: 12px; opacity: .75; margin-top: 4px; }
+
+/* ===== HTML_ADMIN_IRK_SAYFALARI ===== */
+/* ---------- 7. IRK SAYFALARI LİSTESİ ---------- */
+.admin-irk-foto { display: flex; align-items: center; justify-content: center; width: 52px; height: 40px; border-radius: 8px; object-fit: cover; }
+.admin-irk-foto--yok { background: var(--pudra, #fbf1f3); color: #b9a9b0; }

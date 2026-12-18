@@ -1,0 +1,117 @@
+{# Python kodu: app/bolumler/bagis.py  ·  Sayfaya özel stiller: static/css/bolumler/bagis.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bagis.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, sayfalama, secim_kutusu with context %}
+{% block baslik %}Bağışlar{% endblock %}
+{% block icerik %}
+<h1>Bağışlar</h1>
+
+<h2 class="bolum-basligi">Gelen bağışlar</h2>
+<p class="soluk">Bağışçılar bağış sayfasında kartla bağış yapar; kart bilgileri girilince bağış otomatik olarak "Ödendi" olur ve hedeflere eklenir.</p>
+<form method="get" class="filtre-satiri">
+  {% if bas_admin_mi() %}
+    <select name="barinak">
+      <option value="">Tüm barınaklar</option>
+      {% for b in barinaklar %}<option value="{{ b.id }}" {{ 'selected' if secim.barinak == b.id | string }}>{{ b.ad }}</option>{% endfor %}
+    </select>
+  {% endif %}
+  {{ secim_kutusu('kategori', 'bagis_kategori', secim.kategori, 'Tüm kategoriler') }}
+  {{ secim_kutusu('durum', 'bagis_durum', secim.durum, 'Tüm durumlar') }}
+  <label class="kucuk">Başlangıç <input type="date" name="baslangic" value="{{ secim.baslangic }}"></label>
+  <label class="kucuk">Bitiş <input type="date" name="bitis" value="{{ secim.bitis }}"></label>
+  <button class="dugme dugme--ikincil">Filtrele</button>
+</form>
+
+<div class="sayi-kartlari">
+  <div class="sayi-karti"><strong>{{ genel_toplam | para }}</strong><span>Seçili filtrede toplam</span></div>
+  {% for t in toplamlar %}
+    <div class="sayi-karti"><strong>{{ t.toplam | para }}</strong><span>{{ t.kategori | etiket('bagis_kategori') }} · {{ t.adet }} bağış</span></div>
+  {% endfor %}
+</div>
+
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th>Tarih</th><th>Barınak</th><th>Tutar</th><th>Bağışçı</th><th>Ödeme</th><th>Durum</th></tr></thead>
+    <tbody>
+      {% for b in sayfa.kayitlar %}
+        <tr>
+          <td class="kucuk">{{ b.olusturma | tarihsaat }}<div class="soluk">MY-B{{ '%05d' % b.id }}</div></td>
+          <td class="kucuk">{{ b.barinak_adi or '-' }}<div class="soluk">{{ b.kategori | etiket('bagis_kategori') }}</div>
+            {% if b.ihtiyac_baslik %}<div class="ihtiyac-etiketi">İhtiyaç: {{ b.ihtiyac_baslik }}</div>{% endif %}</td>
+          <td><strong>{{ b.tutar | para }}</strong></td>
+          <td>{{ b.ad or '-' }}{% if b.anonim %} <span class="kucuk soluk">(anonim)</span>{% endif %}
+            {% if b.email %}<div class="kucuk soluk">{{ b.email }}</div>{% endif %}
+            {% if b.mesaj %}<div class="kucuk">"{{ b.mesaj }}"</div>{% endif %}</td>
+          <td class="kucuk">{% if b.odeme_yontemi == 'kart' %}<span class="rozet rozet--mor">💳 Kart</span>{% endif %}
+            <div class="soluk">{{ b.odeme_ref or '-' }}</div>
+            {% if b.siklik == 'aylik' %}<div class="soluk">Aylık düzenli</div>{% endif %}</td>
+          <td>{{ rozet(b.durum, 'bagis_durum') }}
+</td>
+        </tr>
+      {% else %}<tr><td colspan="6" class="soluk">Bu filtrede bağış yok.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ sayfalama(sayfa) }}
+
+<div class="admin-izgara">
+  <section class="kart" id="hedefler">
+    <h2>Bu ayın hedefleri</h2>
+    {% for d in aylik %}
+      <div class="yatay-cubuk">
+        <div class="yatay-cubuk__ust"><span>{{ d.ad }}</span><span>{{ d.toplanan | para }}{% if bas_admin_mi() %} / {{ d.hedef | para }}{% endif %}</span></div>
+        {% if bas_admin_mi() %}<div class="cubuk"><span style="width: {{ d.yuzde }}%"></span></div>{% endif %}
+      </div>
+    {% endfor %}
+    {% if bas_admin_mi() %}
+      <form method="post" action="{{ url_for('admin_bagis.hedefler') }}" class="form">
+        {{ csrf() }}
+        <p class="ipucu">Aylık hedefler sitenin geneli içindir (tüm barınaklar).</p>
+        {% for d in aylik %}
+          <div class="form__ikili">
+            <label>{{ d.ad }} hedefi (₺) <input type="number" name="hedef_{{ d.kod }}" min="0" step="100" value="{{ d.hedef | int }}"></label>
+            <label>Açıklama <input name="aciklama_{{ d.kod }}" value="{{ d.aciklama or '' }}"></label>
+          </div>
+        {% endfor %}
+        <button class="dugme dugme--ikincil">Hedefleri kaydet</button>
+      </form>
+    {% else %}
+      <p class="ipucu">Barınağınıza bu ay yapılan bağışlar.</p>
+    {% endif %}
+  </section>
+
+  <section class="kart" id="ihtiyaclar">
+    <h2>İhtiyaç listesi</h2>
+    <ul class="sade-liste">
+      {% for i in ihtiyaclar %}
+        <li class="satir-arasi {{ 'soluk' if not i.aktif }}">
+          <span><strong>{{ i.baslik }}</strong> {{ rozet(i.oncelik, 'oncelik') }} <span class="kucuk">{{ i.kategori | etiket('bagis_kategori') }}</span>
+            {% if bas_admin_mi() %}<span class="kucuk soluk">· {{ i.barinak_adi or '-' }}</span>{% endif %}
+            {% if not i.aktif %}<span class="kucuk">(gizli)</span>{% endif %}</span>
+          <form method="post" action="{{ url_for('admin_bagis.ihtiyac_islem', ihtiyac_id=i.id) }}" class="dugme-grubu">
+            {{ csrf() }}
+            <button name="islem" value="degistir" class="link-dugme kucuk">{{ 'Gizle' if i.aktif else 'Göster' }}</button>
+            <button name="islem" value="sil" class="link-dugme kucuk kirmizi">Sil</button>
+          </form>
+        </li>
+      {% else %}<li class="soluk">Liste boş.</li>{% endfor %}
+    </ul>
+    <form method="post" action="{{ url_for('admin_bagis.ihtiyac_ekle') }}" class="form">
+      {{ csrf() }}
+      <div class="form__ikili">
+        <label>Başlık <input name="baslik" required></label>
+        <label>Açıklama <input name="aciklama"></label>
+        <label>Kategori {{ secim_kutusu('kategori', 'bagis_kategori', None, None, True) }}</label>
+        <label>Öncelik {{ secim_kutusu('oncelik', 'oncelik', 'orta', None, True) }}</label>
+        {% if bas_admin_mi() %}
+          <label>Barınak
+            <select name="barinak_id" required>
+              {% for b in barinaklar %}<option value="{{ b.id }}">{{ b.ad }}</option>{% endfor %}
+            </select></label>
+        {% endif %}
+      </div>
+      <button class="dugme dugme--ikincil">İhtiyaç ekle</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

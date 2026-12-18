@@ -1,0 +1,57 @@
+{# Python kodu: app/bolumler/admin.py  ·  Sayfaya özel stiller: static/css/bolumler/admin.css #}
+{# Yazdırılabilir rapor: menü yok, sade A4 düzeni. Ctrl+P ile PDF alınır. #}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <title>Mini Yuva Özet Raporu</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/temel.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="rapor">
+  <p class="yazdirma-gizle ipucu">PDF için: Ctrl + P → Hedef: "PDF olarak kaydet"</p>
+  <header class="rapor__ust">
+    <div>
+      <h1>{{ site_adi }} · Özet Rapor</h1>
+      <p>Dönem: {{ baslangic or 'başlangıç' }} – {{ bitis or 'bugün' }}</p>
+    </div>
+    <p class="kucuk">Oluşturma: {{ olusturma | tarihsaat }}<br>Hazırlayan: {{ g.kullanici.ad_soyad }}</p>
+  </header>
+
+  <h2>Bağışlar</h2>
+  <table class="tablo">
+    <thead><tr><th>Kategori</th><th>Adet</th><th>Toplam</th></tr></thead>
+    <tbody>
+      {% for b in bagis_toplam %}<tr><td>{{ b.kategori | etiket('bagis_kategori') }}</td><td>{{ b.adet }}</td><td>{{ b.toplam | para }}</td></tr>{% endfor %}
+      <tr class="toplam"><td>Genel toplam</td><td></td><td>{{ genel_bagis | para }}</td></tr>
+    </tbody>
+  </table>
+
+  <div class="rapor__ikili">
+    <div>
+      <h2>Başvurular</h2>
+      <table class="tablo">
+        <tbody>{% for b in basvuru_ozet %}<tr><td>{{ b.durum | etiket('basvuru_durum') }}</td><td>{{ b.adet }}</td></tr>{% else %}<tr><td>Kayıt yok</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+    <div>
+      <h2>Sahiplendirmeler</h2>
+      <table class="tablo">
+        <tbody>{% for s in sahiplendirme_ozet %}<tr><td>{{ s.durum | etiket('sahiplendirme_durum') }}</td><td>{{ s.adet }}</td></tr>{% else %}<tr><td>Kayıt yok</td></tr>{% endfor %}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>Kayıp ilanları</h2>
+  <table class="tablo">
+    <thead><tr><th>Tip</th><th>Durum</th><th>Adet</th></tr></thead>
+    <tbody>{% for i in ilan_ozet %}<tr><td>{{ i.tip | etiket('ilan_tip') }}</td><td>{{ i.durum | etiket('ilan_durum') }}</td><td>{{ i.adet }}</td></tr>{% else %}<tr><td colspan="3">Kayıt yok</td></tr>{% endfor %}</tbody>
+  </table>
+
+  <h2>Sahiplendirme listesi</h2>
+  <table class="tablo">
+    <thead><tr><th>No</th><th>Başlangıç</th><th>Hayvan</th><th>Sahiplenen</th><th>Takip</th><th>Durum</th></tr></thead>
+    <tbody>{% for s in sahiplendirmeler %}<tr>{% for h in s[:6] %}<td>{{ h }}</td>{% endfor %}</tr>{% else %}<tr><td colspan="6">Kayıt yok</td></tr>{% endfor %}</tbody>
+  </table>
+</body>
+</html>

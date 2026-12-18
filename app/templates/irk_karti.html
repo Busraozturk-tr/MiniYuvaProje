@@ -1,0 +1,17 @@
+{# Irk kartı (bakım rehberi). Kullanım: {% from "irk_karti.html" import irk_karti %} {{ irk_karti(i, loop.index) }} #}
+{% macro irk_karti(i, sira) %}
+<a href="{{ url_for('bakim.irk', tur=i.tur, slug=i.slug) }}" class="kart kart--hover irk-kart" style="animation: yuksel .5s ease {{ (sira - 1) * 0.05 }}s both">
+  <span class="irk-kart__foto"{% if i.foto_yolu %} style="--foto: url('{{ url_for('static', filename=i.foto_yolu) }}')"{% endif %}>
+    {% if i.foto_yolu %}
+      <img src="{{ url_for('static', filename=i.foto_yolu) }}" alt="{{ i.ad }}" loading="lazy"{% if i.foto_konum is not none %} style="object-position: center {{ i.foto_konum }}%"{% endif %}>
+    {% else %}
+      <span class="foto-yok">{{ i.ad[:1] }}</span>
+    {% endif %}
+  </span>
+  <span class="irk-kart__govde">
+    <span class="kart-numara">{{ '%02d' % sira }} / {{ i.omur }}</span>
+    <strong>{{ i.ad }}</strong>
+    <span>{{ i.ozet }}</span>
+  </span>
+</a>
+{% endmacro %}

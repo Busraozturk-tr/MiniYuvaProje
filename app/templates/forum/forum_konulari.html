@@ -1,0 +1,48 @@
+{# Python kodu: app/bolumler/forum.py  ·  Sayfaya özel stiller: static/css/bolumler/forum.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/forum.css') }}">{% endblock %}
+{% from "_makrolar.html" import sayfalama, bos_durum with context %}
+{% block baslik %}Sohbet{% endblock %}
+{% block icerik %}
+<section class="sayfa-basi">
+  <div class="kap sayfa-baslik-satir">
+    <div>
+      <h1>Sohbet</h1>
+      <p class="soluk">Deneyimlerinizi paylaşın, soru sorun, birbirinize destek olun.</p>
+    </div>
+    <a href="{{ url_for('forum.yeni') }}" class="dugme">Yeni konu aç</a>
+  </div>
+</section>
+
+<section class="kap">
+  <nav class="sekmeler">
+    <a href="{{ url_for('forum.liste') }}" class="{{ 'aktif' if not kategori }}">Tümü</a>
+    {% for kod, ad in secenekler('forum_kategori') %}
+      <a href="{{ url_for('forum.liste', kategori=kod) }}" class="{{ 'aktif' if kategori == kod }}">{{ ad }}</a>
+    {% endfor %}
+  </nav>
+  <form method="get" class="arama">
+    {% if kategori %}<input type="hidden" name="kategori" value="{{ kategori }}">{% endif %}
+    <input name="kelime" value="{{ kelime }}" placeholder="Konularda ara...">
+    <button class="dugme dugme--ikincil">Ara</button>
+  </form>
+
+  {% if sayfa.kayitlar %}
+    <ul class="konu-listesi kart">
+      {% for k in sayfa.kayitlar %}
+        <li>
+          <div>
+            <a href="{{ url_for('forum.konu', konu_id=k.id) }}" class="konu-listesi__baslik">{% if k.kilitli %}🔒 {% endif %}{{ k.baslik }}</a>
+            <p class="kucuk soluk">{{ k.kategori | etiket('forum_kategori') }} · {{ k.ad_soyad }} · {{ k.olusturma | tarihsaat }}</p>
+          </div>
+          <span class="konu-listesi__sayi">{{ k.yorum_sayisi }} yorum</span>
+        </li>
+      {% endfor %}
+    </ul>
+    {{ sayfalama(sayfa) }}
+  {% else %}
+    {{ bos_durum('Henüz konu yok. İlk konuyu siz açın!', url_for('forum.yeni'), 'Konu aç') }}
+  {% endif %}
+  <p class="kucuk soluk">Sohbet bölümündeki tüm yazılar herkese açıktır ve yöneticiler tarafından denetlenir. Hayvan satışı ilanları kaldırılır.</p>
+</section>
+{% endblock %}

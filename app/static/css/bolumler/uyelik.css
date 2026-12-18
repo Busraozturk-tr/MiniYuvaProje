@@ -1,0 +1,12 @@
+/* uyelik.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+/* ===== HTML_PANEL_OZETI ===== */
+/* ---------- 5. KULLANICI PANELİ ---------- */
+.takip-ozet__ust { display: flex; justify-content: space-between; margin-bottom: .75rem; }
+.hafta-cubugu { display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-bottom: 1rem; }
+.hafta-cubugu li { padding: .55rem; border-radius: var(--kose-kucuk); font-size: .82rem; font-weight: 600; text-align: center; background: var(--pudra); color: var(--yazi-soluk); line-height: 1.3; }
+.hafta-cubugu li span { font-weight: 400; font-size: .76rem; }
+.hafta-cubugu__acik { background: var(--sari-acik) !important; color: var(--sari-koyu) !important; }
+.hafta-cubugu__gonderildi { background: var(--toz-mavi-acik) !important; color: #4d6a84 !important; }
+.hafta-cubugu__degerlendirildi { background: var(--yesil-acik) !important; color: var(--yesil-koyu) !important; }
+.hafta-cubugu__gecikti { background: var(--kirmizi-acik) !important; color: var(--kirmizi) !important; }

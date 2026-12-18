@@ -1,0 +1,41 @@
+{# Python kodu: app/bolumler/anasayfa.py  ·  Sayfaya özel stiller: static/css/bolumler/anasayfa.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/anasayfa.css') }}">{% endblock %}
+{% block baslik %}KVKK Aydınlatma Metni{% endblock %}
+{% block icerik %}
+<section class="kap okuma">
+  <article class="metin">
+    <h1>KVKK Aydınlatma Metni</h1>
+    <p class="okuma__ozet">6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında, Mini Yuva olarak kişisel
+      verilerinizi nasıl işlediğimizi aşağıda açıklıyoruz.</p>
+    <p class="mesaj mesaj--uyari kucuk">Not: Bu metin bir bitirme projesi için hazırlanmış örnek bir metindir. Gerçek bir
+      hizmette hukuki danışmanlık alınarak güncellenmelidir.</p>
+
+    <h2>İşlenen veriler</h2>
+    <ul>
+      <li>Kimlik ve iletişim bilgileri: ad soyad, e-posta, telefon, şehir</li>
+      <li>Sahiplenme başvurusu bilgileri: ev tipi, evde yaşayanlar, çalışma düzeni, deneyim</li>
+      <li>Takip süreci bilgileri: yüklediğiniz fotoğraflar, formlar ve veteriner belgeleri</li>
+      <li>Kayıp ilanı, sohbet ve mesaj içerikleri</li>
+      <li>Bağış bilgileri: tutar, kategori, isteğe bağlı ad ve e-posta (kart bilgisi alınmaz)</li>
+    </ul>
+
+    <h2>İşleme amaçları</h2>
+    <ul>
+      <li>Sahiplenme başvurularının değerlendirilmesi ve sahiplendirme sonrası takibin yapılması</li>
+      <li>Kayıp ilanlarının yayınlanması ve kullanıcılar arası iletişimin sağlanması</li>
+      <li>Sohbet ve mesajlaşma alanlarının güvenliğinin sağlanması (şikayet edilen içeriklerin incelenmesi)</li>
+      <li>Bağışların kaydı ve bağışçıya teşekkür iletilmesi</li>
+    </ul>
+
+    <h2>Kimler görebilir?</h2>
+    <p>Başvuru ve takip bilgileriniz sadece Mini Yuva yöneticileri tarafından görülebilir. Takip fotoğrafları ve
+      belgeler herkese açık değildir. Sohbet bölümündeki yazılar herkese açıktır. Site içi mesajlar, şikayet edilmesi halinde
+      yöneticiler tarafından incelenebilir.</p>
+
+    <h2>Haklarınız</h2>
+    <p>KVKK'nın 11. maddesi uyarınca verilerinizin işlenip işlenmediğini öğrenme, düzeltilmesini veya silinmesini
+      isteme haklarına sahipsiniz. Bilgilerinizi profil sayfanızdan güncelleyebilirsiniz.</p>
+  </article>
+</section>
+{% endblock %}

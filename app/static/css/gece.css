@@ -1,0 +1,105 @@
+/* ======================================================================
+   GECE MODU (koyu tema) — JavaScript yok
+   Üstteki 🌙 simgesi /tema adresine gider; Flask "tema" çerezini değiştirir.
+   base.html <html data-tema="koyu"> yazınca aşağıdaki renkler devreye girer.
+   Bu dosya base.html'de en son yüklenir, böylece diğer CSS'lerin üstüne yazar.
+   ====================================================================== */
+html[data-tema="koyu"] {
+  color-scheme: dark;
+  --ana:        #e08aa6;
+  --ana-koyu:   #f0a9bf;
+  --ana-ara:    #c9798f;
+  --ana-acik:   #3d2a33;
+  --pudra:      #2c2429;
+  --bej:        #2c2429;
+  --kapak:      #2f252b;
+  --kum:        #3c3238;
+  --zemin:      #1b171a;
+  --kart:       #252024;
+  --yazi:       #eee6ea;
+  --yazi-soluk: #b4a8ae;
+  --golge:      0 9px 25px rgba(0, 0, 0, .35);
+}
+html[data-tema="koyu"] body { background: var(--zemin); color: var(--yazi); }
+
+/* Başlıklar ve sabit renkli yazılar */
+html[data-tema="koyu"] h1, html[data-tema="koyu"] h2, html[data-tema="koyu"] h3,
+html[data-tema="koyu"] .sayfa-basi h1, html[data-tema="koyu"] .kapak__metin h2,
+html[data-tema="koyu"] .tur-giris h2, html[data-tema="koyu"] .hikaye blockquote { color: #f3ebef; }
+html[data-tema="koyu"] .logo .logo__ad { color: #f3ebef; }
+html[data-tema="koyu"] .logo .logo__ad strong { color: var(--ana); }
+html[data-tema="koyu"] .logo img { filter: brightness(0) invert(.9); }
+html[data-tema="koyu"] .menu-link, html[data-tema="koyu"] .ust-ikon,
+html[data-tema="koyu"] .sayfa-ici a, html[data-tema="koyu"] .rehber-sekmeler a { color: #cfc4c9; }
+html[data-tema="koyu"] .menu-alt a { color: #b4a8ae; }
+html[data-tema="koyu"] .yazi-icerik > p, html[data-tema="koyu"] .yazi-icerik ul,
+html[data-tema="koyu"] .tik-liste, html[data-tema="koyu"] .carpi-liste { color: #c9bec3; }
+html[data-tema="koyu"] .yan-grup { color: #8f8389; }
+
+/* Beyaz zeminli kutular koyu karta döner */
+html[data-tema="koyu"] .ust-cubuk, html[data-tema="koyu"] .yan-menu-site,
+html[data-tema="koyu"] .hizli-arama, html[data-tema="koyu"] .sayi,
+html[data-tema="koyu"] .adimlar li, html[data-tema="koyu"] .ozellikler > div,
+html[data-tema="koyu"] .sss details, html[data-tema="koyu"] .yazi-icerik ul,
+html[data-tema="koyu"] .tur-kart, html[data-tema="koyu"] .irk-bilgi div,
+html[data-tema="koyu"] .sayfa-ici a, html[data-tema="koyu"] .rehber-sekmeler a,
+html[data-tema="koyu"] .sekmeler a, html[data-tema="koyu"] .sayfalama a,
+html[data-tema="koyu"] .acilir summary, html[data-tema="koyu"] .acilir__icerik,
+html[data-tema="koyu"] .secim-hap span, html[data-tema="koyu"] .tutar-secimi span,
+html[data-tema="koyu"] .giris-sekmeler a.aktif, html[data-tema="koyu"] .menu-not .cubuk { background: var(--kart); }
+html[data-tema="koyu"] input:not([type="checkbox"]):not([type="radio"]), html[data-tema="koyu"] select, html[data-tema="koyu"] textarea { background: #201b1f; color: var(--yazi); border-color: var(--kum); }
+html[data-tema="koyu"] .tablo th { background: #2f262b; }
+html[data-tema="koyu"] .tablo tbody tr:hover { background: #2a2328; }
+html[data-tema="koyu"] .hatirlatma { background: #2c2429; color: #cfc4c9; }
+html[data-tema="koyu"] .dugme--ikincil:hover { background: #4a333d; border-color: #4a333d; }
+
+/* Ana sayfa kapağı */
+html[data-tema="koyu"] .kapak__turler a { background: rgba(255, 255, 255, .08); color: #eee6ea; }
+html[data-tema="koyu"] .kapak__turler a:hover { background: rgba(255, 255, 255, .16); }
+html[data-tema="koyu"] .kapak__foto span, html[data-tema="koyu"] .irk-ust__buyut { background: rgba(27, 23, 26, .88); }
+
+/* Kart üstündeki rozetler ve favori kalbi */
+html[data-tema="koyu"] .mini-rozet { background: rgba(27, 23, 26, .88); color: #eee6ea; }
+html[data-tema="koyu"] .mini-rozet--yavru { background: #4a3d1e; color: #f4dd9b; }
+html[data-tema="koyu"] .mini-rozet--bekliyor { background: var(--ana); color: #1b171a; }
+html[data-tema="koyu"] .favori { background: rgba(27, 23, 26, .88); }
+
+/* Butonların yazısı koyu zeminde okunsun */
+html[data-tema="koyu"] .dugme:not(.dugme--ikincil):not(.dugme--cizgi):not(.dugme--acik),
+html[data-tema="koyu"] .ust-hap--uye { color: #1b171a; }
+html[data-tema="koyu"] .alt { background: #120f11; }
+
+/* Sertifika yazdırılabilir kâğıt gibi açık kalsın */
+html[data-tema="koyu"] .sertifika { background: #fff; color: #39343a; }
+html[data-tema="koyu"] .sertifika h1, html[data-tema="koyu"] .sertifika h2, html[data-tema="koyu"] .sertifika h3 { color: #393139; }
+
+/* Gece/gündüz düğmesi */
+.tema-dugme { font-size: 18px; text-decoration: none; }
+
+/* Pastel bilgi kutuları koyu tona döner (yazılar açık renk olduğu için) */
+html[data-tema="koyu"] {
+  --nane: #1f2a24; --seftali: #2e241d; --lila: #272230; --krem: #2a2620; --gok: #1e252c; --terracotta-acik: #2e231b;
+}
+html[data-tema="koyu"] .tur-kapak--fotolu::before { background: linear-gradient(90deg, rgba(27, 23, 26, .97) 0%, rgba(27, 23, 26, .9) 40%, rgba(27, 23, 26, .3) 72%, rgba(27, 23, 26, 0) 100%); }
+html[data-tema="koyu"] .tur-kapak__metin > p:not(.ust-baslik):not(.tur-kapak__vurgu) { color: #cfc4c9; }
+@media (max-width: 800px) {
+  html[data-tema="koyu"] .tur-kapak--fotolu::before { background: linear-gradient(180deg, rgba(27, 23, 26, 0) 0, rgba(27, 23, 26, .96) 190px); }
+}html[data-tema="koyu"] .sayfa-ici { background: rgba(27, 23, 26, .94); }
+
+/* ---- Admin paneli ve admin girişi ---- */
+html[data-tema="koyu"] body.admin { background: var(--zemin); }
+html[data-tema="koyu"] .yan-menu,
+html[data-tema="koyu"] .admin-ust,
+html[data-tema="koyu"] .sayi-karti,
+html[data-tema="koyu"] .foto-yonetim figure,
+html[data-tema="koyu"] .foto-yonetim__dugmeler button { background: var(--kart); color: var(--yazi); }
+html[data-tema="koyu"] .admin-giris { background: var(--zemin); }
+html[data-tema="koyu"] .admin-ust a, html[data-tema="koyu"] .admin-ust .link-dugme { color: var(--yazi); }
+.admin-ust__sag .tema-dugme { text-decoration: none; }
+.admin-giris__tema { display: inline-block; margin: 0 auto .8rem; font-size: 14px; text-decoration: none; }html[data-tema="koyu"] .irk-kart__govde strong { color: var(--yazi); }
+
+/* Uyarı / bilgi kutuları (flash mesajları) gece modunda okunur olsun */
+html[data-tema="koyu"] .mesaj--hata  { background: #3a2226; color: #f4d3d6; }
+html[data-tema="koyu"] .mesaj--basari { background: #1f3326; color: #cfe9d6; }
+html[data-tema="koyu"] .mesaj--uyari { background: #3a3220; color: #f1e3bd; }
+html[data-tema="koyu"] .mesaj--bilgi { background: #1f2c38; color: #cfe0ee; }

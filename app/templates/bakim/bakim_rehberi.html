@@ -1,0 +1,64 @@
+{# Python kodu: app/bolumler/bakim.py  ·  Sayfaya özel stiller: static/css/bolumler/bakim.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bakim.css') }}">{% endblock %}
+{% from "_makrolar.html" import bos_durum with context %}
+{% block baslik %}Bakım Rehberi{% endblock %}
+{% block icerik %}
+<div class="icerik">
+  <p class="yol"><a href="{{ url_for('anasayfa.index') }}">Ana sayfa</a> / <strong>Bakım rehberi</strong></p>
+
+  <div class="sayfa-baslik">
+    <div>
+      <p class="ust-baslik">Mini Yuva bilgi rehberi</p>
+      <h1>Bakım rehberi</h1>
+      <p class="baslik-aciklama">Türünü seçin; ırklara ve türlere göre ayrıntılı bakım bilgisine ulaşın.</p>
+    </div>
+    <span class="baslik-etiket">♡ {{ turler | sum(attribute='irk_sayisi') }} bakım rehberi</span>
+  </div>
+
+  <section class="bolum">
+    <div class="bolum-baslik"><h2>01. Türler</h2></div>
+    <div class="tur-izgara">
+      {% for t in turler %}
+        <a href="{{ url_for('bakim.tur', tur=t.kod) }}" class="tur-kart" style="animation: yuksel .5s ease {{ loop.index0 * 0.07 }}s both">
+          <span class="tur-kart__foto"{% if t.kapak %} style="--foto: url('{{ url_for('static', filename=t.kapak) }}')"{% endif %}>
+            {% if t.kapak %}<img src="{{ url_for('static', filename=t.kapak) }}" alt="{{ t.ad }}">
+            {% else %}<span class="foto-yok">{{ t.ad[:1] }}</span>{% endif %}
+          </span>
+          <span class="tur-kart__govde">
+            <span class="kart-numara">{{ t.irk_sayisi }} {{ t.grup | lower }}</span>
+            <strong>{{ t.ad }}</strong>
+            <span>{{ t.aciklama }}</span>
+            <span class="tur-kart__ok">Rehbere git →</span>
+          </span>
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="bolum" id="yazilar">
+    <div class="bolum-baslik"><h2>02. Bakım yazıları</h2></div>
+    <nav class="rehber-sekmeler" aria-label="Kategoriler">
+      <a href="{{ url_for('bakim.liste') }}#yazilar" class="{{ 'aktif' if not kategori }}">Tümü</a>
+      {% for kod, ad in secenekler('bakim_kategori') %}
+        <a href="{{ url_for('bakim.liste', kategori=kod) }}#yazilar" class="{{ 'aktif' if kategori == kod }}">{{ ad }}</a>
+      {% endfor %}
+    </nav>
+    {% if yazilar %}
+      <div class="izgara izgara--3">
+        {% for y in yazilar %}
+          <a href="{{ url_for('bakim.yazi', slug=y.slug) }}" class="kart kart--hover bilgi-kart">
+            <p class="kart-numara">{{ '%02d' % loop.index }} / {{ y.kategori | etiket('bakim_kategori') }}</p>
+            <h3>{{ y.baslik }}</h3>
+            {% if y.ozet %}<p>{{ y.ozet }}</p>{% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      {{ bos_durum('Bu kategoride henüz yazı yok.') }}
+    {% endif %}
+  </section>
+
+  <div class="hatirlatma"><strong>Hatırlatma:</strong> Bu rehber genel bilgi amaçlıdır; tedavi ve bakım planı için veteriner hekime danışın.</div>
+</div>
+{% endblock %}

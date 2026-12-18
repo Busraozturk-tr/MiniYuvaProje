@@ -1,0 +1,10 @@
+/* barinaklar.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+.onay-karti { margin-bottom: 1rem; }
+.onay-karti h2 { margin: 0; display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.onay-karti__islemler { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: .75rem; }
+.satir-form { display: flex; gap: .5rem; flex: 1; min-width: 260px; }
+.satir-form input { flex: 1; }
+details.kart summary { cursor: pointer; }
+details.kart[open] summary { margin-bottom: .75rem; }
+.form-sayfasi h2 { font-size: 1.1rem; margin: .5rem 0 0; }

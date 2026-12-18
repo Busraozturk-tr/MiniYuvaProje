@@ -1,0 +1,46 @@
+{# Python kodu: app/bolumler/hayvanlar.py  ·  Sayfaya özel stiller: static/css/bolumler/hayvanlar.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/hayvanlar.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, sayfalama, secim_kutusu with context %}
+{% block baslik %}Hayvanlar{% endblock %}
+{% block icerik %}
+<div class="satir-arasi">
+  <h1>Hayvanlar <span class="soluk kucuk">({{ sayfa.toplam }})</span></h1>
+  <a href="{{ url_for('admin_hayvan.yeni') }}" class="dugme">+ Hayvan ekle</a>
+</div>
+<form method="get" class="filtre-satiri">
+  <input name="kelime" value="{{ kelime }}" placeholder="Ad veya cins ara">
+  {{ secim_kutusu('durum', 'hayvan_durum', durum, 'Tüm durumlar') }}
+  {% if bas_admin_mi() %}
+    <select name="barinak">
+      <option value="">Tüm barınaklar</option>
+      {% for b in barinaklar %}<option value="{{ b.id }}" {{ 'selected' if barinak == b.id | string }}>{{ b.ad }}</option>{% endfor %}
+    </select>
+  {% endif %}
+  <button class="dugme dugme--ikincil">Filtrele</button>
+</form>
+{% if not bas_admin_mi() %}<p class="ipucu">Sadece kendi barınağınızın hayvanları listelenir.</p>{% endif %}
+<div class="tablo-kap kart">
+  <table class="tablo">
+    <thead><tr><th></th><th>Ad</th><th>Barınak</th><th>Tür</th><th>Yaş</th><th>Barınakta</th><th>Durum</th><th>Aktif başvuru</th><th></th></tr></thead>
+    <tbody>
+      {% for h in sayfa.kayitlar %}
+        <tr>
+          <td><img src="{{ url_for('static', filename=h.kapak) if h.kapak else url_for('static', filename='img/foto-yok.svg') }}" alt="" class="tablo__resim"></td>
+          <td><strong>{{ h.ad }}</strong></td>
+          <td class="kucuk">{{ h.barinak_adi or '-' }}</td>
+          <td>{{ h.tur | etiket('tur') }}</td>
+          <td>{{ h.yas_ay | yas }}</td>
+          <td>{{ h.barinaga_gelis | gun_farki }} gün</td>
+          <td>{{ rozet(h.durum, 'hayvan_durum') }}</td>
+          <td>{% if h.aktif_basvuru %}<a href="{{ url_for('admin_basvuru.liste') }}">{{ h.aktif_basvuru }}</a>{% else %}-{% endif %}</td>
+          <td class="sag"><a href="{{ url_for('admin_hayvan.duzenle', hayvan_id=h.id) }}" class="dugme dugme--kucuk dugme--ikincil">Düzenle</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9" class="soluk">Hayvan yok. <a href="{{ url_for('admin_hayvan.yeni') }}">İlk hayvanı ekleyin.</a></td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{{ sayfalama(sayfa) }}
+{% endblock %}

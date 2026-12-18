@@ -1,0 +1,17 @@
+/* admin_sohbet.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+.sohbet-duzeni { display: grid; grid-template-columns: 1fr 280px; gap: 1.25rem; align-items: start; }
+@media (max-width: 900px) { .sohbet-duzeni { grid-template-columns: 1fr; } }
+.sohbet { display: flex; flex-direction: column; gap: 1rem; }
+.sohbet__mesajlar { display: flex; flex-direction: column; gap: .75rem; max-height: 60vh; overflow-y: auto; padding-right: .25rem; }
+.mesaj-balon { max-width: 80%; align-self: flex-start; background: var(--krem); border: 1px solid var(--kum);
+               border-radius: 14px 14px 14px 4px; padding: .6rem .85rem; }
+.mesaj-balon header { display: flex; flex-wrap: wrap; gap: .4rem; align-items: baseline; margin-bottom: .2rem; }
+.mesaj-balon p { margin: 0; }
+.mesaj-balon form { margin-top: .25rem; }
+.mesaj-balon--bas { background: var(--lila); border-color: #e0d6e8; }
+.mesaj-balon--benim { align-self: flex-end; background: var(--ana-acik); border-color: #edd3da; border-radius: 14px 14px 4px 14px; }
+.mesaj-balon--silindi { opacity: .6; border-style: dashed; }
+.sohbet__yaz { display: flex; gap: .6rem; align-items: flex-end; }
+.sohbet__yaz textarea { flex: 1; resize: vertical; }
+.katilimcilar li { padding: .4rem 0; border-bottom: 1px solid #f0ebe2; }

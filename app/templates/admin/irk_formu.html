@@ -1,0 +1,63 @@
+{# Python kodu: app/bolumler/bakim.py  ·  Sayfaya özel stiller: static/css/bolumler/bakim.css #}
+{% extends "admin_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bakim.css') }}">{% endblock %}
+{% block baslik %}{{ 'Irkı düzenle' if irk else 'Yeni ırk' }}{% endblock %}
+{% block icerik %}
+<p class="yol"><a href="{{ url_for('admin_bakim.irklar') }}">Irk sayfaları</a> / {{ irk.ad if irk else 'Yeni' }}</p>
+<h1>{{ 'Irkı düzenle' if irk else 'Yeni ırk' }}</h1>
+<div class="admin-izgara admin-izgara--genis-dar">
+  <form method="post" enctype="multipart/form-data" class="form kart">
+    {{ csrf() }}
+    <div class="form__ikili">
+      <label>Irk adı <input name="ad" required maxlength="100" value="{{ form.ad or '' }}"></label>
+      <label>Tür
+        <select name="tur" required>
+          <option value="">Seçin</option>
+          {% for kod, t in turler.items() %}<option value="{{ kod }}" {{ 'selected' if form.tur == kod }}>{{ t.ad }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <label>Kısa özet <input name="ozet" maxlength="255" value="{{ form.ozet or '' }}"></label>
+    <div class="form__ikili">
+      <label>Köken <input name="koken" value="{{ form.koken or '' }}"></label>
+      <label>Ömür <input name="omur" placeholder="12-18 yıl" value="{{ form.omur or '' }}"></label>
+    </div>
+    <div class="form__ikili">
+      <label>Ağırlık <input name="agirlik" placeholder="3-6 kg" value="{{ form.agirlik or '' }}"></label>
+      <label>Tüy <input name="tuy" value="{{ form.tuy or '' }}"></label>
+    </div>
+    <div class="form__ikili">
+      <label>Enerji
+        <select name="enerji">
+          {% for kod, ad in [('dusuk', 'Düşük'), ('orta', 'Orta'), ('yuksek', 'Yüksek')] %}<option value="{{ kod }}" {{ 'selected' if form.enerji == kod }}>{{ ad }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>Sıra <input type="number" name="sira" value="{{ form.sira or 0 }}"></label>
+    </div>
+    <label>Kimler için uygun <input name="uygun" value="{{ form.uygun or '' }}"></label>
+    <label>Fotoğraf <span class="soluk">(sayfanın üstünde görünür; JPG, PNG, WEBP)</span><input type="file" name="foto" accept="image/*"></label>
+    <label>Fotoğraf konumu <span class="soluk">(fotoğraf kırpılıyorsa hangi kısmı görünsün)</span>
+      <select name="foto_konum">
+        <option value="">Varsayılan</option>
+        {% for kod, (ad, yuzde) in konumlar.items() %}<option value="{{ kod }}" {{ 'selected' if secili_konum == kod }}>{{ ad }}</option>{% endfor %}
+      </select>
+    </label>
+    {% if irk and irk.foto %}<label class="onay"><input type="checkbox" name="foto_kaldir"> <span>Yüklenen fotoğrafı kaldır</span></label>{% endif %}
+    <label>İçerik <textarea name="icerik" rows="20" required class="kod-alani">{{ form.icerik or '' }}</textarea></label>
+    <label class="onay"><input type="checkbox" name="yayinda" {{ 'checked' if form.yayinda }}> <span>Yayında</span></label>
+    <button class="dugme">Kaydet</button>
+  </form>
+  <aside class="kart">
+    {% if irk and irk.foto_yolu %}
+      <h3>Mevcut fotoğraf</h3>
+      <img src="{{ url_for('static', filename=irk.foto_yolu) }}" alt="" style="width:100%;border-radius:12px;margin-bottom:1rem">
+    {% endif %}
+    <h3>Yazım kuralları</h3>
+    <ul class="sade-liste kucuk">
+      <li>Boş satır bırakmak = yeni paragraf</li>
+      <li><code>## Başlık</code> = numaralı ara başlık</li>
+      <li><code>- madde</code> = madde işaretli liste</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}

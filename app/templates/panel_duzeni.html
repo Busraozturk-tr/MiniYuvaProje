@@ -1,0 +1,23 @@
+{#
+  KULLANICI PANELİ DÜZENİ: soldaki panel menüsü + sağdaki içerik.
+  Tüm panel sayfaları (app/bolumler/uyelik.py içindeki HTML_PANEL_...) bunu genişletir ve
+  {% block panel_icerik %} bloğunu doldurur. Bu dosya da base.html'i genişletir.
+#}
+{% extends "base.html" %}
+{% block icerik %}
+<section class="kap panel">
+  <nav class="panel__menu kart">
+    <p class="panel__kim"><strong>{{ g.kullanici.ad_soyad }}</strong><span class="kucuk soluk">{{ g.kullanici.email }}</span></p>
+    {% set menu = [
+      ('panel.ozet', 'Özet'), ('panel.basvurularim', 'Başvurularım'), ('panel.sahiplendiklerim', 'Sahiplendiklerim'),
+      ('panel.favorilerim', 'Favorilerim'), ('panel.ilanlarim', 'İlanlarım'), ('mesajlar.gelen_kutusu', 'Mesajlar'),
+      ('panel.bagislarim', 'Bağışlarım'), ('panel.bildirimler', 'Bildirimler'), ('panel.profil', 'Profil ve şifre')] %}
+    {% for uc, ad in menu %}
+      <a href="{{ url_for(uc) }}" class="{{ 'aktif' if request.endpoint == uc }}">{{ ad }}</a>
+    {% endfor %}
+  </nav>
+  <div class="panel__icerik">
+    {% block panel_icerik %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

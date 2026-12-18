@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{# ======================================================================
+   SAYFA   : Hata sayfası (400, 403, 404, 413). Hata kodu ve mesajı Python tarafından gönderilir.
+   PYTHON  : app/__init__.py -> hata_400()
+             app/__init__.py -> hata_403()
+             app/__init__.py -> hata_404()
+             app/__init__.py -> hata_413()
+   ====================================================================== #}
+{% block baslik %}Hata {{ kod }}{% endblock %}
+{% block icerik %}
+<section class="kap hata-sayfasi">
+  <p class="hata-sayfasi__kod">{{ kod }}</p>
+  <h1>{{ mesaj }}</h1>
+  <a href="{{ url_for('anasayfa.index') }}" class="dugme">Ana sayfaya dön</a>
+</section>
+{% endblock %}

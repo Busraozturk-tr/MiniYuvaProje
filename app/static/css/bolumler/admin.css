@@ -1,0 +1,13 @@
+/* admin.py bölümünün sayfalarına özel stiller.
+   Ortak stiller: static/css/temel.css, bilesenler.css, sayfalar.css, admin.css */
+/* ===== HTML_ADMIN_OZET ===== */
+/* ---------- 2. ÖZET KARTLARI VE GRAFİKLER ---------- */
+.sayi-karti--dikkat { border-left: 4px solid #d6b55a; }
+.sayi-karti--uyari { border-left: 4px solid var(--kirmizi); }
+.yatay-cubuk { margin-bottom: 1rem; }
+.yatay-cubuk__ust { display: flex; justify-content: space-between; font-size: .9rem; }
+.sutun-grafik { display: flex; align-items: flex-end; gap: .8rem; height: 190px; padding-top: 1rem; }
+.sutun-grafik__sutun { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: .3rem; }
+.sutun-grafik__cubuk { width: 100%; max-width: 48px; background: linear-gradient(180deg, var(--ana-ara), var(--ana)); border-radius: 6px 6px 0 0; }
+.sutun-grafik__deger { font-weight: 600; font-size: .9rem; }
+.sutun-grafik__ad { font-size: .8rem; color: var(--yazi-soluk); }

@@ -1,0 +1,19 @@
+{# Python kodu: app/bolumler/forum.py  ·  Sayfaya özel stiller: static/css/bolumler/forum.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/forum.css') }}">{% endblock %}
+{% from "_makrolar.html" import secim_kutusu with context %}
+{% block baslik %}Yeni Konu{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi">
+  <p class="yol"><a href="{{ url_for('forum.liste') }}">Sohbet</a> / Yeni konu</p>
+  <h1>Yeni konu aç</h1>
+  <form method="post" class="form kart">
+    {{ csrf() }}
+    <label>Kategori {{ secim_kutusu('kategori', 'forum_kategori', form.kategori, 'Seçin', True) }}</label>
+    <label>Başlık <input name="baslik" required minlength="5" maxlength="150" value="{{ form.baslik }}"></label>
+    <label>Mesajınız <textarea name="icerik" rows="8" required minlength="10">{{ form.icerik }}</textarea></label>
+    <p class="ipucu">Lütfen saygılı bir dil kullanın ve telefon, adres gibi kişisel bilgileri paylaşmayın.</p>
+    <button class="dugme">Konuyu aç</button>
+  </form>
+</section>
+{% endblock %}

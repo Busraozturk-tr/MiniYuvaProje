@@ -1,0 +1,35 @@
+{# Python kodu: app/bolumler/uyelik.py  ·  Sayfaya özel stiller: static/css/bolumler/uyelik.css #}
+{% extends "panel_duzeni.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/uyelik.css') }}">{% endblock %}
+{% from "_makrolar.html" import rozet, bos_durum with context %}
+{% block baslik %}Başvurularım{% endblock %}
+{% block panel_icerik %}
+<h1>Başvurularım</h1>
+{% if basvurular %}
+  <div class="tablo-kap kart">
+    <table class="tablo">
+      <thead><tr><th>Hayvan</th><th>Tarih</th><th>Durum</th><th></th></tr></thead>
+      <tbody>
+        {% for b in basvurular %}
+          <tr>
+            <td><a href="{{ url_for('hayvanlar.detay', hayvan_id=b.hayvan_id) }}">{{ b.hayvan_adi }}</a></td>
+            <td>{{ b.olusturma | tarih }}</td>
+            <td>{{ rozet(b.durum, 'basvuru_durum') }}
+              {% if b.red_nedeni %}<div class="kucuk soluk">Gerekçe: {{ b.red_nedeni }}</div>{% endif %}</td>
+            <td>
+              {% if b.durum in ['beklemede', 'inceleniyor'] %}
+                <form method="post" action="{{ url_for('basvuru.iptal', basvuru_id=b.id) }}">
+                  {{ csrf() }}<button class="link-dugme kirmizi kucuk">İptal et</button></form>
+              {% elif b.durum == 'onaylandi' %}
+                <a href="{{ url_for('panel.sahiplendiklerim') }}" class="kucuk">Takip süreci →</a>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  {{ bos_durum('Henüz başvurunuz yok.', url_for('hayvanlar.liste'), 'Yuva arayanları gör') }}
+{% endif %}
+{% endblock %}

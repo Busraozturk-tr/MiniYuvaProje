@@ -1,0 +1,50 @@
+{# Python kodu: app/bolumler/anasayfa.py  ·  Sayfaya özel stiller: static/css/bolumler/anasayfa.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/anasayfa.css') }}">{% endblock %}
+{% block baslik %}Sıkça Sorulan Sorular{% endblock %}
+{% block icerik %}
+<section class="kap okuma">
+  <h1>Sıkça sorulan sorular</h1>
+  <p class="soluk">Cevabın üstüne tıklayarak açabilirsiniz.</p>
+  {# <details> etiketi JavaScript olmadan açılır-kapanır bölüm sağlar #}
+  <div class="sss">
+    <details open>
+      <summary>Sahiplenmek için ücret ödemem gerekiyor mu?</summary>
+      <p>Hayır. Mini Yuva'da sahiplendirme ücretsizdir. Hayvan satışı yapılmaz.</p>
+    </details>
+    <details>
+      <summary>Başvurum ne kadar sürede değerlendirilir?</summary>
+      <p>Başvurular genellikle birkaç gün içinde incelenir. Başvurunuzun durumunu panelinizdeki "Başvurularım"
+        sayfasından takip edebilirsiniz; her değişiklikte size bildirim gönderilir.</p>
+    </details>
+    <details>
+      <summary>Bir aylık takip süreci nedir?</summary>
+      <p>Başvurunuz onaylandıktan sonra 4 hafta boyunca her hafta, dostunuzun güncel fotoğraflarını ve beslenme,
+        sağlık gibi konuları içeren kısa bir formu yüklersiniz. İsterseniz veteriner belgesi de ekleyebilirsiniz.
+        Süreç tamamlandığında sahiplendirme sertifikanız oluşur.</p>
+    </details>
+    <details>
+      <summary>Takip fotoğraflarımı kimler görebilir?</summary>
+      <p>Takip fotoğrafları ve belgeler sadece size ve Mini Yuva ekibine açıktır. Paylaşmak istediğiniz hikayeler,
+        sizin onayınızla "Mutlu sonlar" sayfasında yayınlanabilir.</p>
+    </details>
+    <details>
+      <summary>Takip yüklemesini kaçırırsam ne olur?</summary>
+      <p>Size hatırlatma gönderilir. Yüklemelerin uzun süre yapılmaması veya hayvanın sağlığıyla ilgili ciddi bir
+        endişe oluşması halinde ekibimiz sizinle iletişime geçer.</p>
+    </details>
+    <details>
+      <summary>Kayıp ilanı nasıl veririm?</summary>
+      <p>Üye olduktan sonra "Kayıp İlanları" sayfasındaki "İlan ver" butonunu kullanın. İlanınız admin onayından sonra yayınlanır. Telefon numaranız paylaşılmaz; sizinle site içi mesajla iletişim kurulur.</p>
+    </details>
+    <details>
+      <summary>Bağışımın nereye gittiğini seçebilir miyim?</summary>
+      <p>Evet. Bağış yaparken barınak giderleri, mama veya veteriner masrafları arasından seçim yaparsınız.</p>
+    </details>
+    <details>
+      <summary>Sahiplenemiyorum, başka nasıl yardım edebilirim?</summary>
+      <p>Geçici yuva olabilir, gönüllü olarak barınakta yardım edebilir ya da bağış yapabilirsiniz.</p>
+    </details>
+  </div>
+</section>
+{% endblock %}

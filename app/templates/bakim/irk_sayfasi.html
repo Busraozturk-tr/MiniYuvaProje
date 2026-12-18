@@ -1,0 +1,86 @@
+{# Python kodu: app/bolumler/bakim.py  ·  Sayfaya özel stiller: static/css/bolumler/bakim.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/bakim.css') }}">{% endblock %}
+{% block baslik %}{{ irk.ad }} bakımı{% endblock %}
+{% set enerji_ad = {'dusuk': 'Düşük', 'orta': 'Orta', 'yuksek': 'Yüksek'} %}
+{% set enerji_puan = {'dusuk': 1, 'orta': 2, 'yuksek': 3} %}
+{% block icerik %}
+<div class="icerik">
+  <p class="yol"><a href="{{ url_for('anasayfa.index') }}">Ana sayfa</a> / <a href="{{ url_for('bakim.liste') }}">Bakım rehberi</a> /
+    <a href="{{ url_for('bakim.tur', tur=tur) }}">{{ bilgi.ad }}</a> / <strong>{{ irk.ad }}</strong></p>
+
+  {# ---------- Üstte ırkın fotoğrafı ---------- #}
+  <div class="irk-ust">
+    {% if irk.foto_yolu %}
+      <a href="#foto-buyuk" class="irk-ust__foto" title="Büyütmek için tıklayın" style="--foto: url('{{ url_for('static', filename=irk.foto_yolu) }}')">
+        <img src="{{ url_for('static', filename=irk.foto_yolu) }}" alt="{{ irk.ad }}"{% if irk.foto_konum is not none %} style="object-position: center {{ irk.foto_konum }}%"{% endif %}>
+        <span class="irk-ust__buyut">⤢ Büyüt</span>
+      </a>
+    {% else %}
+      <div class="irk-ust__foto"><span class="foto-yok foto-yok--buyuk">{{ irk.ad[:1] }}</span></div>
+    {% endif %}
+    <div class="irk-ust__metin">
+      <p class="ust-baslik">{{ bilgi.ad }} · {{ bilgi.grup }} rehberi</p>
+      <h1>{{ irk.ad }}</h1>
+      <p class="baslik-aciklama">{{ irk.ozet }}</p>
+      <dl class="irk-bilgi">
+        <div><dt>Köken</dt><dd>{{ irk.koken or '-' }}</dd></div>
+        <div><dt>Ömür</dt><dd>{{ irk.omur or '-' }}</dd></div>
+        <div><dt>{{ bilgi.agirlik_etiketi }}</dt><dd>{{ irk.agirlik or '-' }}</dd></div>
+        <div><dt>{{ bilgi.tuy_etiketi }}</dt><dd>{{ irk.tuy or '-' }}</dd></div>
+        <div><dt>Enerji</dt><dd><span class="enerji enerji--{{ enerji_puan.get(irk.enerji, 2) }}"><i></i><i></i><i></i></span> {{ enerji_ad.get(irk.enerji, 'Orta') }}</dd></div>
+        <div><dt>{{ bilgi.bakim_etiketi }}</dt><dd>{{ irk.tuy_bakimi }}</dd></div>
+        <div class="irk-bilgi__genis"><dt>Kimler için</dt><dd>{{ irk.uygun or '-' }}</dd></div>
+        <div class="irk-bilgi__genis irk-bilgi__dikkat"><dt>En çok dikkat</dt><dd>{{ irk.dikkat }}</dd></div>
+      </dl>
+    </div>
+  </div>
+
+
+  <div class="yazi-duzeni">
+    <article class="yazi-icerik">
+      {{ irk.icerik | paragraf }}
+      <div class="uyari">
+        <h3>Önemli</h3>
+        <p>{{ bilgi.grup }} özellikleri genel eğilimleri anlatır; her hayvan bireydir. Sağlık sorunlarında veteriner hekime başvurun.</p>
+      </div>
+    </article>
+    <aside class="yazi-yan">
+      {% if digerleri %}
+        <div class="kart">
+          <p class="kart-numara">Diğer {{ bilgi.irklar_kelimesi }}</p>
+          <ul class="irk-mini-liste">
+            {% for d in digerleri %}
+              <li><a href="{{ url_for('bakim.irk', tur=tur, slug=d.slug) }}">
+                {% if d.foto_yolu %}<img src="{{ url_for('static', filename=d.foto_yolu) }}" alt=""{% if d.foto_konum is not none %} style="object-position: center {{ d.foto_konum }}%"{% endif %}>{% else %}<span class="foto-yok">{{ d.ad[:1] }}</span>{% endif %}
+                {{ d.ad }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+      <a href="{{ url_for('bakim.tur', tur=tur, sekme='genel') }}" class="kart kart--hover bilgi-kart">
+        <p class="kart-numara">Genel bakım</p>
+        <h3>{{ bilgi.baslik }}: beslenme, belirtiler, acil durumlar</h3>
+      </a>
+      <a href="{{ url_for('hayvanlar.liste', tur=bilgi.hayvan_tur) }}" class="kart kart--hover bilgi-kart">
+        <p class="kart-numara">Sahiplen</p>
+        <h3>Yuva arayan dostlarımıza göz atın</h3>
+      </a>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block sayfa_sonu %}
+  {# ---------- Fotoğraf büyütme (site içinde açılır, başka sayfaya gitmez) ---------- #}
+  {% if irk.foto_yolu %}
+    <div id="foto-buyuk" class="isik-kutusu" role="dialog" aria-label="{{ irk.ad }} fotoğrafı">
+      <a href="#_" class="isik-kutusu__arka" aria-hidden="true" tabindex="-1"></a>
+      <figure>
+        <img src="{{ url_for('static', filename=irk.foto_yolu) }}" alt="{{ irk.ad }}">
+        <figcaption>{{ irk.ad }}</figcaption>
+      </figure>
+      <a href="#_" class="isik-kutusu__kapat" aria-label="Kapat">×</a>
+    </div>
+  {% endif %}
+{% endblock %}

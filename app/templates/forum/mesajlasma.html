@@ -1,0 +1,31 @@
+{# Python kodu: app/bolumler/forum.py  ·  Sayfaya özel stiller: static/css/bolumler/forum.css #}
+{% extends "base.html" %}
+{% block ek_stil %}<link rel="stylesheet" href="{{ url_for('static', filename='css/bolumler/forum.css') }}">{% endblock %}
+{% block baslik %}{{ kisi.ad_soyad }} ile mesajlar{% endblock %}
+{% block icerik %}
+<section class="kap form-sayfasi">
+  <p class="yol"><a href="{{ url_for('mesajlar.gelen_kutusu') }}">Mesajlar</a> / {{ kisi.ad_soyad }}</p>
+  <h1>{{ kisi.ad_soyad }}</h1>
+  <p class="soluk kucuk">Yeni mesajları görmek için sayfayı yenileyin.</p>
+
+  <div class="sohbet kart">
+    {% for m in mesajlar %}
+      <div class="balon {{ 'balon--ben' if m.gonderen_id == g.kullanici.id }}" {% if loop.last %}id="son"{% endif %}>
+        {% if m.ilan_baslik %}<a href="{{ url_for('kayip.detay', ilan_id=m.ilan_id) }}" class="balon__ilan">İlan: {{ m.ilan_baslik }}</a>{% endif %}
+        <p>{{ m.icerik | satir_sonu }}</p>
+        <span class="balon__alt">{{ m.olusturma | tarihsaat }}
+          {% if m.gonderen_id != g.kullanici.id %} · <a href="{{ url_for('sikayet.form', tip='mesaj', hedef_id=m.id) }}">Şikayet et</a>{% endif %}</span>
+      </div>
+    {% else %}
+      <p class="soluk orta">Henüz mesaj yok. İlk mesajı siz yazın.</p>
+    {% endfor %}
+  </div>
+
+  <form method="post" class="form kart" action="{{ url_for('mesajlar.konusma', kisi_id=kisi.id, ilan=ilan.id if ilan else None) }}">
+    {{ csrf() }}
+    {% if ilan %}<p class="kucuk">Bu mesaj <strong>{{ ilan.baslik }}</strong> ilanıyla ilgili olarak gönderilecek.</p>{% endif %}
+    <label>Mesajınız <textarea name="icerik" rows="3" required maxlength="2000"></textarea></label>
+    <button class="dugme">Gönder</button>
+  </form>
+</section>
+{% endblock %}

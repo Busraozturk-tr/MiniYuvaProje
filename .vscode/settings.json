@@ -1,0 +1,28 @@
+{
+  // Python yorumlayıcısı: projedeki sanal ortam (venv)
+  "python.defaultInterpreterPath": "${workspaceFolder}/venv/Scripts/python.exe",
+
+  // HTML dosyaları Jinja şablonudur ({{ }}, {% %} renkli görünür)
+  "files.associations": { "*.html": "jinja-html" },
+
+  // Gezginde (sol panel) gereksiz klasörleri gizle
+  "files.exclude": {
+    "**/__pycache__": true,
+    "venv": true
+  },
+  // Ctrl+Shift+F aramasında bu klasörlere bakma
+  "search.exclude": {
+    "venv": true,
+    "ozel_dosyalar": true,
+    "app/static/yuklemeler": true
+  },
+
+  // Aynı adlı dosyalar (liste.html, detay.html...) sekmede klasör adıyla görünsün
+  "workbench.editor.labelFormat": "short",
+
+  // Girintiler: Python 4, HTML ve CSS 2 boşluk
+  "editor.tabSize": 4,
+  "[html]": { "editor.tabSize": 2 },
+  "[jinja-html]": { "editor.tabSize": 2 },
+  "[css]": { "editor.tabSize": 2 }
+}
